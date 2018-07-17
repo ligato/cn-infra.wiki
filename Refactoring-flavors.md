@@ -1,17 +1,17 @@
 ## Goals
 
-✓ **Easy to get simple stuff working**
+**Easy to get simple stuff working**
   - minimal code needed to start with single plugin
   - use existing plugins without explicitely wiring their deps
   - provide default deps for plugins as fallback
 
-✓ **Have options to customize plugins**
+**Have options to customize plugins**
   - allow plugins deps to be customized arbitrarily
     by setting or removing their deps
   - use custom dep for plugin instead of defaults
   - remove default dep for plugin to disable it
 
-### Use cases
+## Use cases
 
 * Global plugin instances (`DefaultPlugin`)
   - app uses **default** instances defined in plugin packages
