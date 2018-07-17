@@ -14,7 +14,7 @@ Refactoring flavors
   - use custom dep for plugin instead of defaults
   - remove default dep for plugin to disable it
 
-## Scenarios
+## Use cases
 
 * Global plugin instances (`DefaultPlugin`)
   - app uses **default** instances defined in plugin packages
@@ -64,7 +64,7 @@ Refactoring flavors
     define global variable `Disabled` to represent disabled instance and
     set defaults would replace this with `nil` instead of default value
 
-## Implementation mechanics 
+## Implementation details
 
   - constructors take arbitrary number of options
   - options are all applied in constructor
