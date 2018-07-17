@@ -33,9 +33,9 @@
   - or it can use some plugin that has the default instance as dep
   - all plugins will now use new customized default instance
   	
-## Proposed solutions
+## Proposal
 
-### Components
+#### Components
 
 - `NewPlugin()` function to create new plugin instances
 - `DefaultPlugin` variable providing global default instance
@@ -45,7 +45,7 @@
 - `Deps` struct defining deps of plugins
 - `SetDefaults()` method to fill default deps
 
-## Considerations
+### Considerations
 
 * changing the global instance `DefaultPlugin` to custom one will not 
   be changed in other global instances that use it as default dep
@@ -62,6 +62,8 @@
   - this could be solved by defining option to disable specific dep
     define global variable `Disabled` to represent disabled instance and
     set defaults would replace this with `nil` instead of default value
+
+---
 
 ## Implementation details
 
