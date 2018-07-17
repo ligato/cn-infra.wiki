@@ -47,6 +47,9 @@
 
 ### Considerations
 
+- **setting global instance as default dep** for other plugins that have global instance 
+  has to happen after possible changes of the instance and not in constructors
+
 * changing the global instance `DefaultPlugin` to custom one will not 
   be changed in other global instances that use it as default dep
   - this is because global instances are created before `main` and 
