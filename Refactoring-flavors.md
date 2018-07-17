@@ -2,6 +2,7 @@
 
 **Easy to get simple stuff working**
   - minimal code needed to start even with single plugin
+
 **Provide options to customize plugins**
   - allow dependencies and configuration to be changed
 
