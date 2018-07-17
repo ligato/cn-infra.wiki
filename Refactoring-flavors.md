@@ -46,14 +46,7 @@ Refactoring flavors
 - `Deps` struct defining deps of plugins
 - `SetDefaults` method to fill default deps
 
-#### Implementation mechanics 
-
-  - constructors take arbitrary number of options
-  - options are all applied in constructor
-  - recursively lookup deps of plugins to find all plugins
-  - add optional  method to fill to defaults
-
-#### Considerations
+## Considerations
 
 * changing the global instance `DefaultPlugin` to custom one will not 
   be changed in other global instances that use it as default dep
@@ -71,7 +64,14 @@ Refactoring flavors
     define global variable `Disabled` to represent disabled instance and
     set defaults would replace this with `nil` instead of default value
 
-## Using plugins
+## Implementation mechanics 
+
+  - constructors take arbitrary number of options
+  - options are all applied in constructor
+  - recursively lookup deps of plugins to find all plugins
+  - add optional  method to fill to defaults
+
+### Using plugins
 
 * Default global instances
   - can be **used by multiple plugins**
@@ -85,8 +85,7 @@ Refactoring flavors
 	 		- UseConf will set custom config
   	- return instance
 
-
-## Plugin hierarchy lookup
+### Plugin hierarchy lookup
 
 * find all plugins recursively
   - value must _be non-nil_
