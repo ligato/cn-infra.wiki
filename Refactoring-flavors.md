@@ -14,7 +14,7 @@ Refactoring flavors
   - use custom dep for plugin instead of defaults
   - remove default dep for plugin to disable it
 
-## Use cases
+### Use cases
 
 * Global plugin instances (`DefaultPlugin`)
   - app uses **default** instances defined in plugin packages
@@ -36,15 +36,17 @@ Refactoring flavors
   - or it can use some plugin that has the default instance as dep
   - all plugins will now use new customized default instance
   	
-## Proposal
+## Proposed solutions
 
-- `NewPlugin` function to create new plugin instances
+### Components
+
+- `NewPlugin()` function to create new plugin instances
 - `DefaultPlugin` variable providing global default instance
 - `Option` function that can customize plugin instance
-  - `UseDeps` option to set plugin deps
-  - `UseConf` option to set plugin config
+  - `UseDeps()` option to set plugin deps
+  - `UseConf()` option to set plugin config
 - `Deps` struct defining deps of plugins
-- `SetDefaults` method to fill default deps
+- `SetDefaults()` method to fill default deps
 
 ## Considerations
 
