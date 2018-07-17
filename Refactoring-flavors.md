@@ -16,12 +16,12 @@ Refactoring flavors
 
 ## Scenarios
 
-* Default plugin instances (global defaults)
-  - app uses **default** instances defined in plugin packages (DefaultPlugin)
+* Global plugin instances (`DefaultPlugin`)
+  - app uses **default** instances defined in plugin packages
   - the default deps for plugins will be set when plugin is found
   - all plugins only use default instances defined in their packages
 
-* Custom plugin deps
+* Customized plugin deps
   - app uses **customized** instances for some of its deps
   - plugin deps that were **set** will use custom dep instead of default
   - plugin deps that were **removed** will not use default
@@ -29,7 +29,7 @@ Refactoring flavors
   - the app will use customized instance of the plugin
   - some other plugins can still use default instance
  
-* Replace default instance (change dep for all plugins)
+* Changing global instance
   - app replaces default instance of some plugin to custom instance
   - plugin deps that were not customized will use default values
   - the app will use customized default instance as direct dep
