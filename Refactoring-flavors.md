@@ -21,7 +21,7 @@ Refactoring flavors
   - the default deps for plugins will be set when plugin is found
   - all plugins only use default instances defined in their packages
 
-* Customized plugin deps
+* Customized plugin deps (`UseDeps`)
   - app uses **customized** instances for some of its deps
   - plugin deps that were **set** will use custom dep instead of default
   - plugin deps that were **removed** will not use default
