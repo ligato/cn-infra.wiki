@@ -13,10 +13,9 @@
 
 ## Use cases
 
-* Global plugin instances (`DefaultPlugin`)
-  - app uses **default** instances defined in plugin packages
-  - the default deps for plugins will be set when plugin is found
-  - all plugins only use default instances defined in their packages
+* Using default as fallback
+  - app should allow using plugins without setting all of their 
+    dependencies explicitly
 
 * Customized plugin deps (`UseDeps`)
   - app uses **customized** instances for some of its deps
@@ -25,6 +24,11 @@
   - plugin deps that were not customized will use default values
   - the app will use customized instance of the plugin
   - some other plugins can still use default instance
+
+* Global plugin instances (`DefaultPlugin`)
+  - app uses **default** instances defined in plugin packages
+  - the default deps for plugins will be set when plugin is found
+  - all plugins only use default instances defined in their packages
  
 * Changing global instance
   - app replaces default instance of some plugin to custom instance
