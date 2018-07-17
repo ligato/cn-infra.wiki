@@ -17,7 +17,7 @@
   - app should allow using plugins without setting all of their 
     dependencies explicitly
 
-**Customized plugin dependencies (`UseDeps`)**
+**Customized plugin dependencies**
   - app uses **customized** instances for some of its deps
   - plugin deps that were **set** will use custom dep instead of default
   - plugin deps that were **removed** will not use default
@@ -25,7 +25,7 @@
   - the app will use customized instance of the plugin
   - some other plugins can still use default instance
 
-**Global plugin instances (`DefaultPlugin`)**
+**Global plugin instances**
   - app uses **default** instances defined in plugin packages
   - the default deps for plugins will be set when plugin is found
   - all plugins only use default instances defined in their packages
