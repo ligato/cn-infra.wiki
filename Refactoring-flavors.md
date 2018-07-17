@@ -13,11 +13,11 @@
 
 ## Use cases
 
-* Using default as fallback
+* Using sane defaults as fallback for plugin dependencies
   - app should allow using plugins without setting all of their 
     dependencies explicitly
 
-* Customized plugin deps (`UseDeps`)
+* Customized plugin dependencies (`UseDeps`)
   - app uses **customized** instances for some of its deps
   - plugin deps that were **set** will use custom dep instead of default
   - plugin deps that were **removed** will not use default
