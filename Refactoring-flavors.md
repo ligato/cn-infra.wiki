@@ -1,6 +1,3 @@
-Refactoring flavors
-===================
-
 ## Goals
 
 **Easy to get simple stuff working**
