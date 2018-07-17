@@ -35,6 +35,32 @@
   	
 ## Proposal
 
+```go
+	etcdDataSync := kvdbsync.NewPlugin(
+		kvdbsync.UseDeps(kvdbsync.Deps{
+			KvPlugin:   etcd.DefaultPlugin,
+			ResyncOrch: resync.DefaultPlugin,
+		}),
+	)
+
+	p := &ExamplePlugin{
+		Log:          logging.ForPlugin(PluginName),
+		PluginConfig: config.ForPlugin(PluginName),
+		ServiceLabel: servicelabel.DefaultPlugin,
+		Publisher:    etcdDataSync,
+		Watcher:      etcdDataSync,
+		exampleFinished: make(chan struct{}),
+	}
+
+	a := agent.NewAgent(
+		agent.AllPlugins(p),
+		agent.QuitOn(p.exampleFinished),
+	)
+	if err := a.Run(); err != nil {
+		log.Fatal(err)
+	}
+```
+
 #### Components
 
 - `NewPlugin()` function to create new plugin instances
