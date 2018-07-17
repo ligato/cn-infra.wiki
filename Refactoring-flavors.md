@@ -13,11 +13,11 @@
 
 ## Use cases
 
-* Using sane defaults as fallback for plugin dependencies
+**Using sane defaults as fallback for plugin dependencies**
   - app should allow using plugins without setting all of their 
     dependencies explicitly
 
-* Customized plugin dependencies (`UseDeps`)
+**Customized plugin dependencies (`UseDeps`)**
   - app uses **customized** instances for some of its deps
   - plugin deps that were **set** will use custom dep instead of default
   - plugin deps that were **removed** will not use default
@@ -25,12 +25,12 @@
   - the app will use customized instance of the plugin
   - some other plugins can still use default instance
 
-* Global plugin instances (`DefaultPlugin`)
+**Global plugin instances (`DefaultPlugin`)**
   - app uses **default** instances defined in plugin packages
   - the default deps for plugins will be set when plugin is found
   - all plugins only use default instances defined in their packages
  
-* Changing global instance
+**Changing global instance**
   - app replaces default instance of some plugin to custom instance
   - plugin deps that were not customized will use default values
   - the app will use customized default instance as direct dep
