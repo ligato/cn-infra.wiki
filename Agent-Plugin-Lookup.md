@@ -1,0 +1,254 @@
+
+# Agent 
+[![GoDoc](https://godoc.org/github.com/ligato/cn-infra/agent?status.svg)](https://godoc.org/github.com/ligato/cn-infra/agent)
+
+Under the term **Agent** is meant a set of plugins, which are started and initialized in correct order according to relations between them.
+
+## Quick start guide
+
+1. Define a plugin. Every plugin must implement interface `infra.Plugin`. 
+
+2. Use function `agent.Plugins(<plugin>...)` which returns an instance of `agent.Option`. Then use plugin defined earlier as a parameter. In case more plugins are required, all of them can be added at once since the parameter is variadic. If there are relations/dependencies between plugins (or some plugin depends on another plugin which is not listed), use `agent.AllPlugins(<plugin>...)` to create the `agent.Options` object. This method automatically sorts plugins into correct initialization order.
+
+3. Prepare a new agent instance with `agent.NewAgent(opts ...Option)`.
+
+4. Start the agent instance using `Run()` (blocking) or `Start()` (non-blocking)
+
+5. Stop the agent with `Stop()`, or define a struct-type channel and add option `agent.QuitOnClose(<channel>)`. Closing the channel stops the agent.
+
+
+```go
+func main() {
+	plugin := myplugin.NewPlugin()
+	
+	a := agent.NewAgent(
+		agent.Plugins(plugin),
+	)
+	if err := a.Run(); err != nil {
+		log.Fatal(err)
+	}
+}
+```
+
+## Definitions
+
+**Agent** is an object implementing `Agent` interface. Can be created with `agent.NewAgent(<options>...)`. Every agent contains a list of options (see below), a channel which can stop the instance and tracer (time-measurement utility). Options are expected to be provided by the user. Every agent instance also has a mechanism preventing it from starting/stopping it multiple times.
+
+**Options** is a set of configs for the given agent. The most important option is a plugin list. Plugins can be transformed into options via `agent.Plugins(<pluign>....)` is plugin order does not matter, or with `agent.Allplugins(<plugin>)` if there are dependencies to resolve. Other options include start/stop timeout, define program version or ability to quit the agent with a channel or an OS signal.
+
+All the [options](https://godoc.org/github.com/ligato/cn-infra/agent#Option) to customize an agent:
+* `Plugins(...)` adds one or more plugins which will be started in the same order they were added
+* `AllPlugins(...)` adds one or more plugins and sorts them into correct startup order, including plugins listed as dependencies in other plugins
+* `Version(<version>, <date>, <id>)` sets a version of the program
+* `QuitOnClose(<channel>)` sets a channel which can be used to quit the running agent when closed
+* `QuitSignals(<signals>)` sets signals which can be used to quit the running agent (default: SIGINT, SIGTERM)
+* `StartTimeout(dur)/StopTimeout(dur)` sets start/stop timeout (defaults: 15s/5s)
+  
+**Plugin** is an object implementing `Plugin` interface defining methods required for plugin lifecycle. At the start, a list of plugins is read from options and initialized one-by-one. At this point, plugins are already sorted. The startup procedure calls `Init()` method for every plugin. Optionally, a plugin may define `AfterInit()` method (`PostInit` interface) allowing two-step initialization (where init is called first for every plugin after init is executed for every plugin).
+
+## Plugin lifecycle
+
+Plugin is initialized in `Init()` method, which should prepare all the resources required by the plugin (initialize channels, maps or any other fields used within plugin). If a plugin needs another plugin in order to be initialized properly, such a relation is called dependency. In such a case, plugins have to be initialized in correct order (i.e. the "dependency" plugin should be loaded first).
+
+```go
+// First plugin
+type P1 struct {
+	Deps    
+}
+
+// P1 dependent plugins
+type Deps struct {
+	P2
+}
+
+// Second plugin
+type P2 struct {}
+```
+
+In the code above, we have two plugins P1 and P2, while the P1 uses P2 as a dependency. It is good practice to move all the plugin-type fields to a separate structure (usually called `Dep`). To execute startup sequence properly, P2 plugin must be initialized first. Otherwise, P1 may work with empty fields, which may result in unexpected behavior during agent startup (mostly nil pointer exception panic).
+
+Responsibility for correct order depends on the used method:
+*  `agent.Plugins(<plugin>...)` starts only plugins set as a parameter and also in the same order as they were set. All plugins (including dependencies) have to be listed. If not, they won't be initialized at all. This method is best for scenarios with one plugin, or for more plugins which are not dependent. Otherwise, it is the programmer responsibility to set them in the correct order.
+* `agent.AllPlugins(<plugin>...)` resolves the dependency tree itself using [plugin lookup](#plugin-lookup). Also, not all dependencies have to be listed; plugin lookup can find them itself.
+
+Let's try a simple example:
+
+```go
+// Top level plugin
+type P1 struct {
+	Deps
+}
+
+type Deps struct {
+	P2
+	P3
+}
+
+// Dependency plugins
+type P2 struct {}
+type P3 struct {}
+```
+
+The correct initialization order for the example above is **[P2, P3, P1]** or **[P3 P2, P1]** (since P2 and P3 are independent, their order is not important). With `agent.Plugins()`, all the plugins must be put in the correct order. With `agent.AllPlugins()`, only P3 needs to be defined. Since P2 and P3 are dependencies, plugin lookup can find them and put them into the right order.
+
+Every plugin also must define `Close()` method, which is expected to release all the plugin resources (i.e. close channels, connections, etc.). 
+
+## Plugin options
+
+Since the dependency management is complicated, and it's not an easy task to make it reliable, easy to use and not overwhelming, every plugin comes with a simple helper file called `options.go` (that is the convention within the cn-infra, the name of the struct file can by anything).
+
+Let's start with a template:
+
+```go
+// DefaultPlugin is helper global variable - default plugin instance
+var DefaultPlugin = *NewPlugin()
+
+// NewPlugin returns an instance of plugin with default dependencies
+func NewPlugin(opts ...Option) *Plugin {
+	// Prepare empty plugin instance
+	p := &Plugin{}
+
+    // Define plugin names and default dependency instances
+	p.PluginName = "myplugin"
+	p.Dep1 = &dep1.DefaultPlugin
+	p.Dep2 = &dep2.DefaultPlugin
+
+    // Apply options (see below)
+	for _, o := range opts {
+		o(p)
+	}
+
+	return p
+}
+
+// Option is a function that can be used to customize Plugin.
+type Option func(*Plugin)
+
+// UseDeps returns Option that can inject custom dependencies to the plugin.
+func UseDeps(cb func(*Deps)) Option {
+	return func(p *Plugin) {
+		cb(&p.Deps)
+	}
+}
+
+// Replace instance of the Dep2
+func UseDep2(d2 dep2.SomePlugin) Option {
+	return func(p *Plugin) {
+		dep2.Dep2 = d2
+	}
+}
+
+// Set instance of the Dep3
+func UseDep3(d3 dep3.SomePlugin) Option {
+	return func(p *Plugin) {
+		dep2.Dep2 = d2
+	}
+}
+```
+
+Almost all of the cn-infra plugins use the global variable `DefaultPlugin`. It constructs a new instance of the plugin with pre-defined dependency fields. A good practice is to keep default plugin instance perfectly usable and able to init without any customization.
+
+The `NewPlugin()` is a base constructor. If used without any options (parameters), it returns the default instance. Notice that some dependencies are set to default instances of other plugins. This method should be used only if we want to somehow customize plugin dependencies. The example uses three options:
+* `UseDeps(cb func(*Deps))` is a convenient way if many or all dependencies should be customized. It replaces the whole `Dep` with all fields. 
+* `UseDep2(d2 dep2.SomePlugin)` replaces specific dependency with desired value
+* `UseDep3(d3 dep3.SomePlugin)` sets dependency which is an empty value by default, good for dependencies which are optional
+
+Such a scheme allows to easily define multiple instances of the same plugin with different dependencies. A good example is the kvdbsync plugin, which can be instantiated multiple times with different key-value proto plugins (i.e. for ETCD, Redis, ...).
+
+## <a name="plugin-lookup">Plugin lookup procedure</a>
+
+The plugin lookup resolves plugin ordering in difficult scenarios with multiple plugins with complicated dependencies. It tries to build a tree-like structure and determine, which plugins should be loaded first. The big advantage is that only the top level plugin must be defined. The plugin lookup can find dependent plugins itself, even in a multi-layer scenario. So if P1 depends on P2, which depends on P3, defining P1 is enough, other plugins will e found. Because of this, it is good practice to define a simple top-level plugin which contains all the other plugins needed for the application.
+
+However, there are still particular scenarios where extra care needs to be taken, discussed in part [cross dependencies](#cross-deps).
+
+The plugin lookup is called only in `AllPlugins()` method.  
+
+**How it works in more detail:** 
+// TODO is it needed?
+
+## <a name="cross-deps">Cross dependencies</a>
+
+What if two plugins are dependent on each other? The  plugin lookup can handle such a scenario, but it may require some extra steps to ensure that it will be done correctly. Let's demonstrate the following scenario with two files
+
+```go
+// P1.go
+
+type P1 struct {
+	Deps 
+	indexes       P1Indexes
+	remoteIndexes P2Indexes
+} 
+
+type Deps struct {
+	P2
+}
+
+func (p *P1) Init() error {
+	p.indexes = NewIndexes()
+	p.remoteIndexes = P2.GetIndexes()
+	return nil
+}
+
+func (p *P1) Close() error {
+	return nil
+}
+
+func (p *P1) String() string {
+	return ""
+}
+
+func (p *P1) GetIndexes() P1Indexes {
+	return p.indexes
+}
+```
+
+The `p1.go` defines simple plugin with `Init()`, `Close()` and `String()` (implements plugin interface) and has two "indexes" fields; one its own which is initialized anew during init, and one got from the dependent plugin. This scenario expects that the `P2` will be initialized first, so during `P1` init the instance will be available.
+
+```go
+// P2.go
+
+type P2 struct {
+	Deps 
+	indexes       P2Indexes
+	remoteIndexes P1Indexes
+} 
+
+type Deps struct {
+	P1
+}
+
+func (p *P2) Init() error {
+	p.indexes = NewIndexes()
+	p.remoteIndexes = P1.GetIndexes()
+	return nil
+}
+
+func (p *P2) Close() error {
+	return nil
+}
+
+func (p *P2) String() string {
+	return ""
+}
+
+func (p *P2) GetIndexes() P1Indexes {
+	return p.indexes
+}
+```
+
+The `p2.go` looks the same, but it uses `P1` as a dependency. The brief look tells, that an agent consisting of `P1` and `P2` cannot be initialized. The agent lookup would have taken `P1` and found a `P2` as a dependent plugin. Inside it, there is another dependency which is `P1` again - but since this plugin is known, the result order would be `[P2, P1]`. The Agent would panic on `P1.GetIndexes()` since the `P1` is nil.
+
+However, if the order is switched, the result will be the same (panicking on `P2.GetIndexes()`). A way how to solve this may depend on application's needs. In this case it is possible to use `AfterInit()`. It is called after the init procedure was successful for every plugin, and it respects the same order.
+
+```go
+func (p *P1) Init() error {
+	p.indexes = NewIndexes()
+	return nil
+}
+
+func (p P1*) AfterInit() error {
+	p.remoteIndexes = P2.GetIndexes()
+}
+``` 
+
+Such a change in both plugins is enough to have the agent built since during the init phase both plugins initialize their own indexes and in after init phase, they get respective references which are initialized at this point.
