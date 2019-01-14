@@ -2,7 +2,7 @@
 # Agent 
 [![GoDoc](https://godoc.org/github.com/ligato/cn-infra/agent?status.svg)](https://godoc.org/github.com/ligato/cn-infra/agent)
 
-Under the term **Agent** is meant a set of plugins, which are started and initialized in correct order according to relations between them.
+Under the term **Agent** is meant a set of plugins, which are started and initialized in the correct order according to relations between them.
 
 ## Quick start guide
 
@@ -44,11 +44,11 @@ All the [options](https://godoc.org/github.com/ligato/cn-infra/agent#Option) to 
 * `QuitSignals(<signals>)` sets signals which can be used to quit the running agent (default: SIGINT, SIGTERM)
 * `StartTimeout(dur)/StopTimeout(dur)` sets start/stop timeout (defaults: 15s/5s)
   
-**Plugin** is an object implementing `Plugin` interface defining methods required for plugin lifecycle. At the start, a list of plugins is read from options and initialized one-by-one. At this point, plugins are already sorted (either manually or via plugin lookup). The startup procedure calls `Init()` method for every plugin. Optionally, a plugin may define `AfterInit()` method (`PostInit` interface) allowing two-step initialization (where at first init function is called for every plugin, then after-init function is executed also for every plugin in the same order).
+**Plugin** is an object implementing `Plugin` interface defining methods required for plugin lifecycle. At the start, a list of plugins is read from options and initialized one-by-one. At this point, plugins are already sorted (either manually or via plugin lookup). The startup procedure calls `Init()` method for every plugin. Optionally, a plugin may define `AfterInit()` method (`PostInit` interface) allowing two-step initialization (where at first init function is called for every plugin, then the after-init function is executed also for every plugin in the same order).
 
 ## Plugin lifecycle
 
-Plugin is initialized in `Init()` method, which should prepare all the resources required by the plugin (initialize channels, maps or any other fields used within plugin). If a plugin needs another plugin in order to be initialized properly, such a relation is called dependency. In such a case, plugins have to be initialized in correct order (i.e. the "dependency" plugin should be loaded first).
+The plugin is initialized in `Init()` method, which should prepare all the resources required by the plugin (initialize channels, maps or any other fields used within the plugin). If a plugin needs another plugin in order to be initialized properly, such a relation is called dependency. In such a case, plugins have to be initialized in the correct order (i.e. the "dependency" plugin should be loaded first).
 
 ```go
 // First plugin
@@ -121,7 +121,7 @@ func NewPlugin(opts ...Option) *Plugin {
 	return p
 }
 
-// Option is a function that can be used to customize Plugin.
+// Option is a function that can be used to customize the Plugin.
 type Option func(*Plugin)
 
 // UseDeps returns Option that can inject custom dependencies to the plugin.
@@ -235,7 +235,7 @@ func (p *P2) GetIndexes() P1Indexes {
 
 The `p2.go` looks the same, but it uses `P1` as a dependency. The brief look tells, that an agent consisting of `P1` and `P2` cannot be initialized correctly. The agent lookup would have taken `P1` and found a `P2` as a dependent plugin. Inside it, there is another dependency which is `P1` again - but since this plugin is known, the result order would be `[P2, P1]`. The Agent would panic on `P1.GetIndexes()` since the `P1` is nil.
 
-However, if the order is switched, the result will be the same (panicking on `P2.GetIndexes()`). A way how to solve this may depend on application's needs. In this case it is possible to use `AfterInit()`. It is called after the init procedure was successful for every plugin, and it respects the same order.
+However, if the order is switched, the result will be the same (panicking on `P2.GetIndexes()`). A way how to solve this may depend on application's needs. In this case, it is possible to use `AfterInit()`. It is called after the init procedure was successful for every plugin, and it respects the same order.
 
 ```go
 func (p *P1) Init() error {
@@ -248,4 +248,4 @@ func (p P1*) AfterInit() error {
 }
 ``` 
 
-Such a change in both plugins is enough to have the agent built since during the init phase both plugins initialize their own indexes and in after init phase, they get respective references which are initialized at this point.
+Such a change in both plugins is enough to have the agent built since during the init phase both plugins initialize their own indexes and in after init phase, they get respective references which are already available at this point.
