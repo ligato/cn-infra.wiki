@@ -12,7 +12,7 @@ Under the term **Agent** is meant a set of plugins, which are started and initia
 - [Cross dependencies](#cds)
 - [Building an Agent](#baa)
 
-## <a name="qsg">Quick start guide</>
+## <a name="qsg">Quick start guide</a>
 
 1. Define a plugin. Every plugin must implement interface `infra.Plugin`. 
 
