@@ -34,7 +34,7 @@ func main() {
 
 **Agent** is an object implementing `Agent` interface. Can be created with `agent.NewAgent(<options>...)`. Every agent contains a list of options (see below), a channel which can stop the instance and tracer (time-measurement utility). Options are expected to be provided by the user. Every agent instance also has a mechanism preventing it from starting/stopping it multiple times.
 
-**Options** is a set of configs for the given agent. The most important option is a plugin list. Plugins can be transformed into options via `agent.Plugins(<pluign>....)` is plugin order does not matter, or with `agent.Allplugins(<plugin>)` if there are dependencies to resolve. Other options include start/stop timeout, define program version or ability to quit the agent with a channel or an OS signal.
+**Options** is a set of configs for the given agent. The most important option is a plugin list. Plugins can be transformed into options via `agent.Plugins(<plugin>....)` is plugin order does not matter, or with `agent.Allplugins(<plugin>)` if there are dependencies to resolve. Other options include start/stop timeout, define program version or ability to quit the agent with a channel or an OS signal.
 
 All the [options](https://godoc.org/github.com/ligato/cn-infra/agent#Option) to customize an agent:
 * `Plugins(...)` adds one or more plugins which will be started in the same order they were added
