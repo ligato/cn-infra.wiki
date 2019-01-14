@@ -233,7 +233,7 @@ func (p *P2) GetIndexes() P1Indexes {
 }
 ```
 
-The `p2.go` looks the same, but it uses `P1` as a dependency. The brief look tells, that an agent consisting of `P1` and `P2` cannot be initialized. The agent lookup would have taken `P1` and found a `P2` as a dependent plugin. Inside it, there is another dependency which is `P1` again - but since this plugin is known, the result order would be `[P2, P1]`. The Agent would panic on `P1.GetIndexes()` since the `P1` is nil.
+The `p2.go` looks the same, but it uses `P1` as a dependency. The brief look tells, that an agent consisting of `P1` and `P2` cannot be initialized correctly. The agent lookup would have taken `P1` and found a `P2` as a dependent plugin. Inside it, there is another dependency which is `P1` again - but since this plugin is known, the result order would be `[P2, P1]`. The Agent would panic on `P1.GetIndexes()` since the `P1` is nil.
 
 However, if the order is switched, the result will be the same (panicking on `P2.GetIndexes()`). A way how to solve this may depend on application's needs. In this case it is possible to use `AfterInit()`. It is called after the init procedure was successful for every plugin, and it respects the same order.
 
