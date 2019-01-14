@@ -67,6 +67,8 @@ type P2 struct {}
 
 In the code above, we have two plugins P1 and P2, while the P1 uses P2 as a dependency. It is good practice to move all the plugin-type fields to a separate structure (usually called `Dep`). To execute startup sequence properly, P2 plugin must be initialized first. Otherwise, P1 may work with empty reference, which may result in unexpected behavior during agent startup (mostly panics with nil pointer dereference).
 
+Every plugin also must define `Close()` method, which is expected to release all the plugin resources (i.e. close channels, connections, etc.). 
+
 Responsibility for correct order depends on the used method:
 *  `agent.Plugins(<plugin>...)` starts only plugins set as a parameter and also in the same order as they were set. All plugins (including dependencies) have to be listed. If not, they won't be initialized at all. This method is best for scenarios with one plugin, or for more plugins which are not dependent. Otherwise, it is the programmer responsibility to set them in the correct order.
 * `agent.AllPlugins(<plugin>...)` resolves the dependency tree itself using [plugin lookup](#plugin-lookup). Also, not all dependencies have to be listed; plugin lookup can find them by itself.
@@ -90,8 +92,6 @@ type P3 struct {}
 ```
 
 The correct initialization order for the example above is **[P2, P3, P1]** or **[P3 P2, P1]** (since P2 and P3 are independent, their order is not important). With `agent.Plugins()`, all the plugins must be put in the correct order. With `agent.AllPlugins()`, only P3 needs to be defined. Since P2 and P3 are dependencies, plugin lookup can find them and put them into the right order.
-
-Every plugin also must define `Close()` method, which is expected to release all the plugin resources (i.e. close channels, connections, etc.). 
 
 ## Plugin options
 
