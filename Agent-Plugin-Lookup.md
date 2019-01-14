@@ -99,7 +99,7 @@ type P2 struct {}
 type P3 struct {}
 ```
 
-The correct initialization order for the example above is **[P2, P3, P1]** or **[P3 P2, P1]** (since P2 and P3 are independent, their order is not important). With `agent.Plugins()`, all the plugins must be put in the correct order. With `agent.AllPlugins()`, only P3 needs to be defined. Since P2 and P3 are dependencies, plugin lookup can find them and put them into the right order.
+The correct initialization order for the example above is **[P2, P3, P1]** or **[P3 P2, P1]** (since P2 and P3 are independent, their order is not important). With `agent.Plugins()`, all the plugins must be put in the correct order. With `agent.AllPlugins()`, only P1 needs to be defined. Since P2 and P3 are dependencies, plugin lookup can find them and put them into the right order.
 
 ## <a name="pos">Plugin Options</a>
 
