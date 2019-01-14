@@ -157,18 +157,15 @@ Such a scheme allows to easily define multiple instances of the same plugin with
 
 ## <a name="plugin-lookup">Plugin lookup procedure</a>
 
-The plugin lookup resolves plugin ordering in difficult scenarios with multiple plugins with complicated dependencies. It tries to build a tree-like structure and determine, which plugins should be loaded first. The big advantage is that only the top level plugin must be defined. The plugin lookup can find dependent plugins itself, even in a multi-layer scenario. So if P1 depends on P2, which depends on P3, defining P1 is enough, other plugins will e found. Because of this, it is good practice to define a simple top-level plugin which contains all the other plugins needed for the application.
+The plugin lookup resolves plugin ordering in difficult scenarios where multiple plugins have complicated dependencies. It tries to build a tree-like structure and determine, which plugins should be loaded first. The big advantage is that only the top level plugin must be defined. The plugin lookup can find dependent plugins itself, even in a multi-layer scenario. So if P1 depends on P2, which depends on P3, defining P1 is just enough, other plugins will be found. Because of this, it is good practice to define a simple top-level plugin which contains all the other plugins needed for the application.
 
 However, there are still particular scenarios where extra care needs to be taken, discussed in part [cross dependencies](#cross-deps).
 
 The plugin lookup is called only in `AllPlugins()` method.  
 
-**How it works in more detail:** 
-// TODO is it needed?
-
 ## <a name="cross-deps">Cross dependencies</a>
 
-What if two plugins are dependent on each other? The  plugin lookup can handle such a scenario, but it may require some extra steps to ensure that it will be done correctly. Let's demonstrate the following scenario with two files
+What if two plugins are dependent on each other? The plugin lookup can handle such a scenario, but it may require some extra steps to ensure that it will be done correctly. Let's demonstrate the following scenario with two files
 
 ```go
 // P1.go
