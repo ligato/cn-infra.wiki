@@ -4,7 +4,15 @@
 
 Under the term **Agent** is meant a set of plugins, which are started and initialized in the correct order according to relations between them.
 
-## Quick start guide
+- [Quick Start Guide](#qsg)
+- [Definitions](#def)
+- [Plugin Ligecycle](#plc)
+- [Plugin Options](#pos)
+- [Plugin Lookup Procedure](#plp)
+- [Cross dependencies](#cds)
+- [Building an Agent](#baa)
+
+## <a name="qsg">Quick start guide</>
 
 1. Define a plugin. Every plugin must implement interface `infra.Plugin`. 
 
@@ -30,7 +38,7 @@ func main() {
 }
 ```
 
-## Definitions
+## <a name="def">Definitions</a>
 
 **Agent** is an object implementing `Agent` interface. Can be created with `agent.NewAgent(<options>...)`. Every agent contains a list of options (see below), a channel which can stop the instance and tracer (time-measurement utility). Options are expected to be provided by the user. Every agent instance also has a mechanism preventing it from starting/stopping it multiple times.
 
@@ -46,7 +54,7 @@ All the [options](https://godoc.org/github.com/ligato/cn-infra/agent#Option) to 
   
 **Plugin** is an object implementing `Plugin` interface defining methods required for plugin lifecycle. At the start, a list of plugins is read from options and initialized one-by-one. At this point, plugins are already sorted (either manually or via plugin lookup). The startup procedure calls `Init()` method for every plugin. Optionally, a plugin may define `AfterInit()` method (`PostInit` interface) allowing two-step initialization (where at first init function is called for every plugin, then the after-init function is executed also for every plugin in the same order).
 
-## Plugin lifecycle
+## <a name="plc">Plugin lifecycle</a>
 
 The plugin is initialized in `Init()` method, which should prepare all the resources required by the plugin (initialize channels, maps or any other fields used within the plugin). If a plugin needs another plugin in order to be initialized properly, such a relation is called dependency. In such a case, plugins have to be initialized in the correct order (i.e. the "dependency" plugin should be loaded first).
 
@@ -93,7 +101,7 @@ type P3 struct {}
 
 The correct initialization order for the example above is **[P2, P3, P1]** or **[P3 P2, P1]** (since P2 and P3 are independent, their order is not important). With `agent.Plugins()`, all the plugins must be put in the correct order. With `agent.AllPlugins()`, only P3 needs to be defined. Since P2 and P3 are dependencies, plugin lookup can find them and put them into the right order.
 
-## Plugin options
+## <a name="pos">Plugin options</a>
 
 Since the dependency management is complicated, and it's not an easy task to make it reliable, easy to use and not overwhelming, every plugin comes with a simple helper file called `options.go` (that is the convention within the cn-infra, the name of the struct file can by anything).
 
@@ -155,7 +163,7 @@ The `NewPlugin()` is a base constructor. If used without any options (parameters
 
 Such a scheme allows to easily define multiple instances of the same plugin with different dependencies. A good example is the kvdbsync plugin, which can be instantiated multiple times with different key-value proto plugins (i.e. for ETCD, Redis, ...).
 
-## <a name="plugin-lookup">Plugin lookup procedure</a>
+## <a name="plp">Plugin Lookup Procedure</a>
 
 The plugin lookup resolves plugin ordering in difficult scenarios where multiple plugins have complicated dependencies. It tries to build a tree-like structure and determine, which plugins should be loaded first. The big advantage is that only the top level plugin must be defined. The plugin lookup can find dependent plugins itself, even in a multi-layer scenario. So if P1 depends on P2, which depends on P3, defining P1 is just enough, other plugins will be found. Because of this, it is good practice to define a simple top-level plugin which contains all the other plugins needed for the application.
 
@@ -163,7 +171,7 @@ However, there are still particular scenarios where extra care needs to be taken
 
 The plugin lookup is called only in `AllPlugins()` method.  
 
-## <a name="cross-deps">Cross dependencies</a>
+## <a name="cds">Cross dependencies</a>
 
 What if two plugins are dependent on each other? The plugin lookup can handle such a scenario, but it may require some extra steps to ensure that it will be done correctly. Let's demonstrate the following scenario with two files
 
@@ -249,3 +257,191 @@ func (p P1*) AfterInit() error {
 ``` 
 
 Such a change in both plugins is enough to have the agent built since during the init phase both plugins initialize their own indexes and in after init phase, they get respective references which are already available at this point.
+
+## <a name="baa">Building an Agent</a>
+
+In this example are used some plugins from the [vpp-agent](https://github.com/ligato/vpp-agent) project.
+
+1. Create the top-level plugin, which will contain all plugins required for the application. Also define some method which returns an instance of the `MyApp` plugin (let's call it `NewApp()`) and all methods required to implement the plugin interface:
+
+```go
+type MyApp struct {}
+
+func NewApp() *MyApp {
+	return &MyApp{}
+}
+
+func (p *MyApp) Init() error {
+    return nil	
+}
+
+func (p *MyApp) Close() error {
+	return nil
+}
+
+func (p *MyApp) String() string {
+	return "MyApp"
+}
+``` 
+
+2. Add a user-defined plugin (with name `MyPlugin`):
+
+```go
+type MyPlugin struct {
+	Publish datasync.KeyProtoValWriter
+    Watcher datasync.KeyValProtoWatcher
+    GoVPP   govppmux.API
+    GRPC    *rpc.Plugin
+}
+
+...
+
+type MyApp struct {
+	MyPlugin mp.MyPlugin
+}
+
+func NewApp() *MyApp {
+	myPlugin := mp.NewPlugin()
+	
+	return &MyApp{
+		MyPlugin    myplugin,
+	}
+} 
+```
+
+3 Add the connection to ETCD database. Datasync is usually wrapped as `KVProtoWatcher` or `KVProtoWriter` and then injected into the plugin:
+
+```go
+type MyApp struct {
+	MyPlugin        mp.MyPlugin
+	ETCDDataSync    *kvdbsync.Plugin
+}
+
+func NewApp() *MyApp {
+	etcdDataSync := kvdbsync.NewPlugin(kvdbsync.UseKV(&etcd.DefaultPlugin))
+	
+	watchers := datasync.KVProtoWatchers{ etcdDataSync }
+    writers := datasync.KVProtoWriters{ etcdDataSync }
+	
+	myPlugin := mp.NewPlugin(mp.UseDeps(func(deps *mp.Deps) {
+		deps.Publish = writers
+        deps.Watcher = watchers
+	})
+	
+	return &MyApp{
+		MyPlugin    myplugin,
+	}
+} 
+```
+
+4. Add the connection to the VPP (`GoVPPMux` plugin):
+
+```go
+type MyApp struct {
+	MyPlugin        mp.MyPlugin
+}
+
+func NewApp() *MyApp {
+	etcdDataSync := kvdbsync.NewPlugin(kvdbsync.UseKV(&etcd.DefaultPlugin))
+	
+	watchers := datasync.KVProtoWatchers{ etcdDataSync }
+    writers := datasync.KVProtoWriters{ etcdDataSync }
+    
+	myPlugin := mp.NewPlugin(mp.UseDeps(func(deps *mp.Deps) {
+		deps.Publish = writers
+        deps.Watcher = watchers
+        deps.GoVPP = &govppmux.DefaultPlugin
+	})
+	
+	return &MyApp{
+		MyPlugin    myplugin,
+	}
+} 
+```
+   
+5. Add support for GRPC:
+
+```go
+type MyApp struct {
+	MyPlugin        mp.MyPlugin
+}
+
+func NewApp() *MyApp {
+	etcdDataSync := kvdbsync.NewPlugin(kvdbsync.UseKV(&etcd.DefaultPlugin))
+	
+	watchers := datasync.KVProtoWatchers{ etcdDataSync }
+    writers := datasync.KVProtoWriters{ etcdDataSync }
+    
+	myPlugin := mp.NewPlugin(mp.UseDeps(func(deps *mp.Deps) {
+		deps.Publish = writers
+        deps.Watcher = watchers
+        deps.GoVPP = &govppmux.DefaultPlugin
+        deps.GoVPP = &grpc.DefaultPlugin
+	})
+	
+	return &MyApp{
+		MyPlugin    myplugin,
+	}
+} 
+```
+
+6. Optionally, other plugins like logger or REST API can be added:
+
+```go
+type MyApp struct {
+	MyPlugin        *mp.MyPlugin
+	LogManager      *logmanager.Plugin
+	RESTAPI         *rest.Plugin
+}
+
+func NewApp() *MyApp {
+	etcdDataSync := kvdbsync.NewPlugin(kvdbsync.UseKV(&etcd.DefaultPlugin))
+	
+	watchers := datasync.KVProtoWatchers{ etcdDataSync }
+    writers := datasync.KVProtoWriters{ etcdDataSync }
+    
+	myPlugin := mp.NewPlugin(mp.UseDeps(func(deps *mp.Deps) {
+		deps.Publish = writers
+        deps.Watcher = watchers
+        deps.GoVPP = &govppmux.DefaultPlugin
+        deps.GRPC = &grpc.DefaultPlugin
+	})
+	
+	return &MyApp{
+		MyPlugin    myplugin,
+		LogManager: &logmanager.DefaultPlugin,
+		RESTAPI:    &rest.DefaultPlugin
+	}
+} 
+```
+
+7. If REST API is expected to work with `MyPlugin`, pass the instance:
+
+```go
+func NewApp() *MyApp {
+	etcdDataSync := kvdbsync.NewPlugin(kvdbsync.UseKV(&etcd.DefaultPlugin))
+	
+	watchers := datasync.KVProtoWatchers{ etcdDataSync }
+    writers := datasync.KVProtoWriters{ etcdDataSync }
+    
+	myPlugin := mp.NewPlugin(mp.UseDeps(func(deps *mp.Deps) {
+		deps.Publish = writers
+        deps.Watcher = watchers
+        deps.GoVPP = &govppmux.DefaultPlugin
+        deps.GRPC = &grpc.DefaultPlugin
+	})
+	
+	restPlugin := rest.NewPlugin(rest.UseDeps(func(deps *rest.Deps) {
+        deps.MyPlugin = myPlugin
+        
+    }))
+	
+	return &MyApp{
+		MyPlugin    myplugin,
+		LogManager: &logmanager.DefaultPlugin,
+		RESTAPI:    restPlugin
+	}
+} 
+```
+
+Only `MyApp` (top-level plugin) needs to be set to `agent.AllPlugins()`. The plugin lookup figures out which plugins should be started and also their order. 
