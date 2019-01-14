@@ -69,7 +69,7 @@ In the code above, we have two plugins P1 and P2, while the P1 uses P2 as a depe
 
 Responsibility for correct order depends on the used method:
 *  `agent.Plugins(<plugin>...)` starts only plugins set as a parameter and also in the same order as they were set. All plugins (including dependencies) have to be listed. If not, they won't be initialized at all. This method is best for scenarios with one plugin, or for more plugins which are not dependent. Otherwise, it is the programmer responsibility to set them in the correct order.
-* `agent.AllPlugins(<plugin>...)` resolves the dependency tree itself using [plugin lookup](#plugin-lookup). Also, not all dependencies have to be listed; plugin lookup can find them itself.
+* `agent.AllPlugins(<plugin>...)` resolves the dependency tree itself using [plugin lookup](#plugin-lookup). Also, not all dependencies have to be listed; plugin lookup can find them by itself.
 
 Let's try a simple example:
 
