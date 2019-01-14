@@ -6,13 +6,13 @@ Under the term **Agent** is meant a set of plugins, which are started and initia
 
 - [Quick Start Guide](#qsg)
 - [Definitions](#def)
-- [Plugin Ligecycle](#plc)
+- [Plugin Lifecycle](#plc)
 - [Plugin Options](#pos)
 - [Plugin Lookup Procedure](#plp)
 - [Cross dependencies](#cds)
 - [Building an Agent](#baa)
 
-## <a name="qsg">Quick start guide</a>
+## <a name="qsg">Quick Start Guide</a>
 
 1. Define a plugin. Every plugin must implement interface `infra.Plugin`. 
 
@@ -54,7 +54,7 @@ All the [options](https://godoc.org/github.com/ligato/cn-infra/agent#Option) to 
   
 **Plugin** is an object implementing `Plugin` interface defining methods required for plugin lifecycle. At the start, a list of plugins is read from options and initialized one-by-one. At this point, plugins are already sorted (either manually or via plugin lookup). The startup procedure calls `Init()` method for every plugin. Optionally, a plugin may define `AfterInit()` method (`PostInit` interface) allowing two-step initialization (where at first init function is called for every plugin, then the after-init function is executed also for every plugin in the same order).
 
-## <a name="plc">Plugin lifecycle</a>
+## <a name="plc">Plugin Lifecycle</a>
 
 The plugin is initialized in `Init()` method, which should prepare all the resources required by the plugin (initialize channels, maps or any other fields used within the plugin). If a plugin needs another plugin in order to be initialized properly, such a relation is called dependency. In such a case, plugins have to be initialized in the correct order (i.e. the "dependency" plugin should be loaded first).
 
@@ -101,7 +101,7 @@ type P3 struct {}
 
 The correct initialization order for the example above is **[P2, P3, P1]** or **[P3 P2, P1]** (since P2 and P3 are independent, their order is not important). With `agent.Plugins()`, all the plugins must be put in the correct order. With `agent.AllPlugins()`, only P3 needs to be defined. Since P2 and P3 are dependencies, plugin lookup can find them and put them into the right order.
 
-## <a name="pos">Plugin options</a>
+## <a name="pos">Plugin Options</a>
 
 Since the dependency management is complicated, and it's not an easy task to make it reliable, easy to use and not overwhelming, every plugin comes with a simple helper file called `options.go` (that is the convention within the cn-infra, the name of the struct file can by anything).
 
