@@ -141,7 +141,7 @@ func UseDep2(d2 dep2.SomePlugin) Option {
 // Set instance of the Dep3
 func UseDep3(d3 dep3.SomePlugin) Option {
 	return func(p *Plugin) {
-		dep2.Dep2 = d2
+		dep3.Dep3 = d3
 	}
 }
 ```
