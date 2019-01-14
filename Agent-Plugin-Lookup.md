@@ -65,7 +65,7 @@ type Deps struct {
 type P2 struct {}
 ```
 
-In the code above, we have two plugins P1 and P2, while the P1 uses P2 as a dependency. It is good practice to move all the plugin-type fields to a separate structure (usually called `Dep`). To execute startup sequence properly, P2 plugin must be initialized first. Otherwise, P1 may work with empty fields, which may result in unexpected behavior during agent startup (mostly nil pointer exception panic).
+In the code above, we have two plugins P1 and P2, while the P1 uses P2 as a dependency. It is good practice to move all the plugin-type fields to a separate structure (usually called `Dep`). To execute startup sequence properly, P2 plugin must be initialized first. Otherwise, P1 may work with empty reference, which may result in unexpected behavior during agent startup (mostly nil pointer exception panic).
 
 Responsibility for correct order depends on the used method:
 *  `agent.Plugins(<plugin>...)` starts only plugins set as a parameter and also in the same order as they were set. All plugins (including dependencies) have to be listed. If not, they won't be initialized at all. This method is best for scenarios with one plugin, or for more plugins which are not dependent. Otherwise, it is the programmer responsibility to set them in the correct order.
