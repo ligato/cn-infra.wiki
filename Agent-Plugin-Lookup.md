@@ -44,7 +44,7 @@ All the [options](https://godoc.org/github.com/ligato/cn-infra/agent#Option) to 
 * `QuitSignals(<signals>)` sets signals which can be used to quit the running agent (default: SIGINT, SIGTERM)
 * `StartTimeout(dur)/StopTimeout(dur)` sets start/stop timeout (defaults: 15s/5s)
   
-**Plugin** is an object implementing `Plugin` interface defining methods required for plugin lifecycle. At the start, a list of plugins is read from options and initialized one-by-one. At this point, plugins are already sorted. The startup procedure calls `Init()` method for every plugin. Optionally, a plugin may define `AfterInit()` method (`PostInit` interface) allowing two-step initialization (where init is called first for every plugin after init is executed for every plugin).
+**Plugin** is an object implementing `Plugin` interface defining methods required for plugin lifecycle. At the start, a list of plugins is read from options and initialized one-by-one. At this point, plugins are already sorted (either manually or via plugin lookup). The startup procedure calls `Init()` method for every plugin. Optionally, a plugin may define `AfterInit()` method (`PostInit` interface) allowing two-step initialization (where init is called first for every plugin after init is executed for every plugin).
 
 ## Plugin lifecycle
 
