@@ -14,9 +14,9 @@ Under the term **Agent** is meant a set of plugins, which are started and initia
 
 ## <a name="qsg">Quick Start Guide</a>
 
-1. Define a plugin. Every plugin must implement interface `infra.Plugin`. 
+1. Define a plugin. Every plugin must implement the `infra.Plugin` interface. 
 
-2. Use function `agent.Plugins(<plugin>...)` which returns an instance of `agent.Option`. Then use plugin defined earlier as a parameter. In case more plugins are required, all of them can be added at once since the parameter is variadic. If there are relations/dependencies between plugins (or some plugin depends on another plugin which is not listed), use `agent.AllPlugins(<plugin>...)` to create the `agent.Options` object. This method automatically sorts plugins into correct initialization order.
+2. Use the function `agent.Plugins(<plugin>...)`, which returns an instance of `agent.Option`. Then use the plugin defined earlier as a parameter. In case more plugins are required, all of them can be added at once since the parameter is variadic. If there are relations/dependencies between plugins (or some plugin depends on another plugin which is not listed), use `agent.AllPlugins(<plugin>...)` to create the `agent.Options` object. This method automatically sorts plugins into the correct initialization order.
 
 3. Prepare a new agent instance with `agent.NewAgent(opts ...Option)`.
 
