@@ -42,22 +42,25 @@ func main() {
 
 **Agent** is an object that implements the `Agent` interface. It can be created using the function `agent.NewAgent(<options>...)`. Every agent instance contains a list of options (see below), a channel which can gracefully stop the agent and a tracer (time-measurement utility). Options are expected to be provided by the user and are used to set agent parameters when the agent is initialized. Every agent instance also has a mechanism to prevent it from starting/stopping it multiple times.
 
-**Options** is a set of configs for a given agent. The most important option is the *plugin list*. If the initialization order of plugins does not matter, use the `agent.Plugins(<plugin>....)` function to transform the plugins into options.  Use the `agent.Allplugins(<plugin>)` function to transform the plugins into options if plugins need to be initialized in certain order because there are dependencies to resolve. Other options define the start/stop timeout, the program version, or the capability to terminate the agent with a channel or an OS signal.
+**Options** are configuration stanzas that can be used to customize an agent. The most important option is the *plugin list*. If the initialization order of your plugins does not matter, use the `agent.Plugins(<plugin>....)` function to transform them into options.  Use the `agent.Allplugins(<plugin>)` function to transform your plugins into options if they need to be initialized in certain order because there are dependencies to resolve.
 
-All the [options](https://godoc.org/github.com/ligato/cn-infra/agent#Option) to customize an agent:
-* `Plugins(...)` adds one or more plugins which will be started in the same order they were added
-* `AllPlugins(...)` adds one or more plugins and sorts them into correct startup order, including plugins listed as dependencies in other plugins
+The [options](https://godoc.org/github.com/ligato/cn-infra/agent#Option) to customize an agent are:
+* `Plugins(...)` adds one or more plugins that will be started in the same order they were added
+* `AllPlugins(...)` adds one or more plugins and sorts them into the correct startup order; this option will automatically add all plugins listed as dependencies in other plugins
 * `Version(<version>, <date>, <id>)` sets a version of the program
-* `QuitOnClose(<channel>)` sets a channel which can be used to quit the running agent when closed
-* `QuitSignals(<signals>)` sets signals which can be used to quit the running agent (default: SIGINT, SIGTERM)
-* `StartTimeout(dur)/StopTimeout(dur)` sets start/stop timeout (defaults: 15s/5s)
+* `QuitOnClose(<channel>)` sets a channel which can be used to terminate the running agent when closed
+* `QuitSignals(<signals>)` sets OS signals which can be used to quit the running agent (default: SIGINT, SIGTERM)
+* `StartTimeout(duration)/StopTimeout(duration)` sets the start/stop timeout (defaults: 15s/5s)
   
-**Plugin** is an object implementing `Plugin` interface defining methods required for plugin lifecycle. At the start, a list of plugins is read from options and initialized one-by-one. At this point, plugins are already sorted (either manually or via plugin lookup). The startup procedure calls `Init()` method for every plugin. Optionally, a plugin may define `AfterInit()` method (`PostInit` interface) allowing two-step initialization (where at first init function is called for every plugin, then the after-init function is executed also for every plugin in the same order).
+**Plugin** is an object that implements the `Plugin` interface, which defines methods required for plugin lifecycle management. At the start, a list of plugins is read from options - at this point, plugins are already sorted for initialization (either manually or via plugin lookup). The agent initialization is then performed in two steps:
+* The startup procedure calls the `Init()` method for every plugin one-by-one in the order in which they are sorted for initialization.
+* The startup procedure calls the `AfterInit()` method for each plugin one-by-one in the order in which they are sorted for initialization. This two-step procedure ensures that certain initialization tasks are only performed after all plugins in the agent were pre-initialized (TODO: give an example). Note that you may leave the `AfterInit()` method empty if you do not need the second initialization phase.
 
 ## <a name="plc">Plugin Lifecycle</a>
 
-The plugin is initialized in `Init()` method, which should prepare all the resources required by the plugin (initialize channels, maps or any other fields used within the plugin). If a plugin needs another plugin in order to be initialized properly, such a relation is called dependency. In such a case, plugins have to be initialized in the correct order (i.e. the "dependency" plugin should be loaded first).
+The plugin is initialized in `Init()` method, which should prepare all the resources required by the plugin (initialize channels, maps or any other fields used within the plugin). If a plugin needs another plugin in order to be initialized properly, such a relation is called dependency. In such a case, plugins must be initialized in the correct order (i.e. the "dependency" plugin must be initialized before the plugin that depends on it).
 
+Consider the following example:
 ```go
 // First plugin
 type P1 struct {
@@ -73,11 +76,11 @@ type Deps struct {
 type P2 struct {}
 ```
 
-In the code above, we have two plugins P1 and P2, while the P1 uses P2 as a dependency. It is good practice to move all the plugin-type fields to a separate structure (usually called `Dep`). To execute startup sequence properly, P2 plugin must be initialized first. Otherwise, P1 may work with empty reference, which may result in unexpected behavior during agent startup (mostly panics with nil pointer dereference).
+In the above code we have two plugins, P1 and P2. P1 uses P2 as a dependency. It is good practice to move all plugin-type fields into a separate structure (usually called `Dep`). To execute the startup sequence properly, P2 must be initialized first. Otherwise, P1 may work with an empty reference, which will result in unexpected behavior during agent startup (mostly panics with nil pointer reference).
 
-Every plugin also must define `Close()` method, which is expected to release all the plugin resources (i.e. close channels, connections, etc.) and `String()` which should return a text representation of the plugin.
+Every plugin also must satisfy the `Close()` method, which is expected to release all plugin resources, for example close channels or connections, and the `String()` method, which should return a text representation of the plugin.
 
-Responsibility for correct order depends on the used method:
+The responsibility for the correct initialization order depends on the used method:
 *  `agent.Plugins(<plugin>...)` starts only plugins set as a parameter and also in the same order as they were set. All plugins (including dependencies) have to be listed. If not, they won't be initialized at all. This method is best for scenarios with one plugin, or for more plugins which are not dependent. Otherwise, it is the programmer responsibility to set them in the correct order.
 * `agent.AllPlugins(<plugin>...)` resolves the dependency tree itself using [plugin lookup](#plugin-lookup). Also, not all dependencies have to be listed; plugin lookup can find them by itself.
 
