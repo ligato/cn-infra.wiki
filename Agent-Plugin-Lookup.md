@@ -14,9 +14,9 @@ Under the term **Agent** is meant a set of plugins, which are started and initia
 
 ## <a name="qsg">Quick Start Guide</a>
 
-1. Define a plugin. Every plugin must implement the `infra.Plugin` interface. 
+1. Define your plugin. Every plugin must implement the `infra.Plugin` interface. 
 
-2. Use the function `agent.Plugins(<plugin>...)`, which returns an instance of `agent.Option`. Then use the plugin defined earlier as a parameter. In case more plugins are required, all of them can be added at once since the parameter is variadic. If there are relations/dependencies between plugins (or some plugin depends on another plugin which is not listed), use `agent.AllPlugins(<plugin>...)` to create the `agent.Options` object. This method automatically sorts plugins into the correct initialization order.
+2. Use the function `agent.Plugins(<plugin>...)`, which returns an instance of `agent.Option`. Then use the plugin defined earlier as a parameter. You can define multiple plugins and add them all at once, since the parameter is variadic. If there are relations/dependencies between plugins (or some plugin depends on another plugin which is not listed), use `agent.AllPlugins(<plugin>...)` to create the `agent.Options` object. This method automatically sorts plugins into the correct initialization order.
 
 3. Prepare a new agent instance with `agent.NewAgent(opts ...Option)`.
 
@@ -40,9 +40,9 @@ func main() {
 
 ## <a name="def">Definitions</a>
 
-**Agent** is an object implementing `Agent` interface. Can be created with `agent.NewAgent(<options>...)`. Every agent contains a list of options (see below), a channel which can stop the instance and tracer (time-measurement utility). Options are expected to be provided by the user. Every agent instance also has a mechanism preventing it from starting/stopping it multiple times.
+**Agent** is an object that implements the `Agent` interface. It can be created using the function `agent.NewAgent(<options>...)`. Every agent instance contains a list of options (see below), a channel which can gracefully stop the agent and a tracer (time-measurement utility). Options are expected to be provided by the user and are used to set agent parameters when the agent is initialized. Every agent instance also has a mechanism to prevent it from starting/stopping it multiple times.
 
-**Options** is a set of configs for the given agent. The most important option is a plugin list. Plugins can be transformed into options via `agent.Plugins(<plugin>....)` if plugin order does not matter, or with `agent.Allplugins(<plugin>)` if there are dependencies to resolve. Other options include start/stop timeout, define program version or ability to quit the agent with a channel or an OS signal.
+**Options** is a set of configs for a given agent. The most important option is the *plugin list*. If the initialization order of plugins does not matter, use the `agent.Plugins(<plugin>....)` function to transform the plugins into options.  Use the `agent.Allplugins(<plugin>)` function to transform the plugins into options if plugins need to be initialized in certain order because there are dependencies to resolve. Other options define the start/stop timeout, the program version, or the capability to terminate the agent with a channel or an OS signal.
 
 All the [options](https://godoc.org/github.com/ligato/cn-infra/agent#Option) to customize an agent:
 * `Plugins(...)` adds one or more plugins which will be started in the same order they were added
