@@ -16,7 +16,7 @@ Under the term **Agent** is meant a set of plugins, which are started and initia
 
 1. Define your plugin. Every plugin must implement the `infra.Plugin` interface. 
 
-2. Use the function `agent.Plugins(<plugin>...)` to create an instance of `agent.Option`, which is used to tell the Agent about your plugin. Pass the plugin defined in Step 1 as a parameter into `agent.Plugins(<plugin>...)`. If you need to define multiple plugins, you can add them all at once, since the parameter is variadic. If there are relations/dependencies between plugins (or some plugin depends on another plugin which is not listed), use the `agent.AllPlugins(<plugin>...)` function to create the `agent.Options` object. `agent.AllPlugins(<plugin>...)` automatically sorts plugins into the correct initialization order.
+2. Use the `agent.Plugins(<plugin>...)` function to create an instance of `agent.Option`, which is a configuration stanza used to tell the Agent about your plugin. Pass the plugin defined in Step 1 as a parameter into `agent.Plugins(<plugin>...)`. If you need to define multiple plugins, you can pass them into the function all at once, since its parameter is variadic. If there are relationships/dependencies between your plugins and/or if one or more of your plugins depends on other plugins which are not explicitly listed, use the `agent.AllPlugins(<plugin>...)` function to create the `agent.Options` object. `agent.AllPlugins(<plugin>...)` will automatically sort plugins into the correct initialization order.
 
 3. Use the `agent.NewAgent(opts ...Option)` function to create a new agent instance.
 
@@ -40,21 +40,21 @@ func main() {
 
 ## <a name="def">Definitions</a>
 
-**Agent** is an object that implements the `Agent` interface. It can be created using the function `agent.NewAgent(<options>...)`. Every agent instance contains a list of options (see below), a channel which can gracefully stop the agent and a tracer (time-measurement utility). Options are expected to be provided by the user and are used to set agent parameters when the agent is initialized. Every agent instance also has a mechanism to prevent it from starting/stopping it multiple times.
+**Agent** is an object that implements the `Agent` interface. It is created using the `agent.NewAgent(<options>...)` function. Every agent instance contains configuration (basically a list of options, see below), a channel which can gracefully stop the agent and a tracer (time-measurement utility). The options are expected to be provided by the user and are used to configure the agent when it is initialized. Every agent instance also has a mechanism to prevent it from starting/stopping it multiple times.
 
-**Options** are configuration stanzas that can be used to customize an agent. The most important option is the *plugin list*. If the initialization order of your plugins does not matter, use the `agent.Plugins(<plugin>....)` function to transform them into options.  Use the `agent.Allplugins(<plugin>)` function to transform your plugins into options if they need to be initialized in certain order because there are dependencies to resolve.
+**Options** are configuration stanzas used to customize an agent. The most important option is the *plugin list*, which tells the agent about the plugins it needs to control. If the initialization order of your plugins and their dependencies does not matter, use the `agent.Plugins(<plugin>....)` function to create the plugin list option.  If your plugins need to be initialized in certain order because there are dependencies to resolve, use the `agent.Allplugins(<plugin>)` function to create the plugin list option.
 
-The [options](https://godoc.org/github.com/ligato/cn-infra/agent#Option) to customize an agent are:
+The available [options](https://godoc.org/github.com/ligato/cn-infra/agent#Option) to customize an agent are:
 * `Plugins(...)` adds one or more plugins that will be started in the same order they were added
 * `AllPlugins(...)` adds one or more plugins and sorts them into the correct startup order; this option will automatically add all plugins listed as dependencies in other plugins
-* `Version(<version>, <date>, <id>)` sets a version of the program
-* `QuitOnClose(<channel>)` sets a channel which can be used to terminate the running agent when closed
-* `QuitSignals(<signals>)` sets OS signals which can be used to quit the running agent (default: SIGINT, SIGTERM)
+* `Version(<version>, <date>, <id>)` sets the version of the program
+* `QuitOnClose(<channel>)` sets the channel which can be used to terminate the running agent when closed
+* `QuitSignals(<signals>)` sets the OS signals which can be used to quit the running agent (default: SIGINT, SIGTERM)
 * `StartTimeout(duration)/StopTimeout(duration)` sets the start/stop timeout (defaults: 15s/5s)
   
-**Plugin** is an object that implements the `Plugin` interface, which defines methods required for plugin lifecycle management. At the start, a list of plugins is read from options - at this point, plugins are already sorted for initialization (either manually or via plugin lookup). The agent initialization is then performed in two steps:
-* The startup procedure calls the `Init()` method for every plugin one-by-one in the order in which they are sorted for initialization.
-* The startup procedure calls the `AfterInit()` method for each plugin one-by-one in the order in which they are sorted for initialization. This two-step procedure ensures that certain initialization tasks are only performed after all plugins in the agent were pre-initialized (TODO: give an example). Note that you may leave the `AfterInit()` method empty if you do not need the second initialization phase.
+**Plugin** is an object that implements the `Plugin` interface, which defines methods required for plugin lifecycle management. At program startup, a list of plugins is read from options - at this point plugins are already sorted for initialization (either manually or via plugin lookup). Agent initialization is then performed in two steps:
+* The startup procedure calls the `Init()` method for every plugin, one-by-one in a single thread in the order in which they are sorted for initialization.
+* The startup procedure calls the `AfterInit()` method for each plugin one-by-one, in a single thread in the order in which they are sorted for initialization. This two-step procedure ensures that certain initialization tasks are only performed after all plugins in the agent were pre-initialized (TODO: give an example). Note that you may leave the `AfterInit()` method empty if you do not need the second initialization phase.
 
 ## <a name="plc">Plugin Lifecycle</a>
 
