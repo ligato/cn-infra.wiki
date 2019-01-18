@@ -362,7 +362,7 @@ func NewApp() *MyApp {
 } 
 ```
    
-5. Add support for GRPC:
+5. Add support for gRPC:
 
 ```go
 type MyApp struct {
@@ -379,7 +379,7 @@ func NewApp() *MyApp {
 		deps.Publish = writers
         deps.Watcher = watchers
         deps.GoVPP = &govppmux.DefaultPlugin
-        deps.GoVPP = &grpc.DefaultPlugin
+        deps.GRPC = &grpc.DefaultPlugin
 	})
 	
 	return &MyApp{
