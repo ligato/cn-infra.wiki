@@ -16,13 +16,13 @@ Under the term **Agent** is meant a set of plugins, which are started and initia
 
 1. Define your plugin. Every plugin must implement the `infra.Plugin` interface. 
 
-2. Use the function `agent.Plugins(<plugin>...)`, which returns an instance of `agent.Option`. Then use the plugin defined earlier as a parameter. You can define multiple plugins and add them all at once, since the parameter is variadic. If there are relations/dependencies between plugins (or some plugin depends on another plugin which is not listed), use `agent.AllPlugins(<plugin>...)` to create the `agent.Options` object. This method automatically sorts plugins into the correct initialization order.
+2. Use the function `agent.Plugins(<plugin>...)`, which returns an instance of `agent.Option`, using the plugin defined in Step 1 as a parameter into the function. You can define multiple plugins and add them all at once, since the parameter is variadic. If there are relations/dependencies between plugins (or some plugin depends on another plugin which is not listed), use the `agent.AllPlugins(<plugin>...)` function to create the `agent.Options` object. This method automatically sorts plugins into the correct initialization order.
 
-3. Prepare a new agent instance with `agent.NewAgent(opts ...Option)`.
+3. Use the `agent.NewAgent(opts ...Option)` function to create a new agent instance.
 
-4. Start the agent instance using `Run()` (blocking) or `Start()` (non-blocking)
+4. Use the `Run()` method (blocking) or the `Start()` method (non-blocking) to start the agent created in Step 3.
 
-5. Stop the agent with `Stop()`, or define a struct-type channel and add option `agent.QuitOnClose(<channel>)`. Closing the channel stops the agent.
+5. Stop the agent with the `Stop()` method; alternatively, define a struct-type channel and add it to the agent using the option `agent.QuitOnClose(<channel>)`. Closing the channel stops the agent.
 
 
 ```go
