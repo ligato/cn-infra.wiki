@@ -58,7 +58,7 @@ The available [options](https://godoc.org/github.com/ligato/cn-infra/agent#Optio
 
 ## <a name="plc">Plugin Lifecycle</a>
 
-The plugin is initialized in `Init()` method, which should prepare all the resources required by the plugin (initialize channels, maps or any other fields used within the plugin). If a plugin needs another plugin in order to be initialized properly, such a relation is called dependency. In such a case, plugins must be initialized in the correct order (i.e. the "dependency" plugin must be initialized before the plugin that depends on it).
+The plugin is initialized in `Init()` method, which should allocate all resources required by the plugin, for example make channels or maps, or initialize any other fields used within the plugin. If a plugin needs another plugin in order to be initialized properly, such a relation is called *dependency*. If there are dependencies, plugins must be initialized in proper order. i.e. the "dependency" plugin must be initialized before the plugin that depends on it.
 
 Consider the following example:
 ```go
@@ -76,11 +76,11 @@ type Deps struct {
 type P2 struct {}
 ```
 
-In the above code we have two plugins, P1 and P2. P1 uses P2 as a dependency. It is good practice to move all plugin-type fields into a separate structure (usually called `Dep`). To execute the startup sequence properly, P2 must be initialized first. Otherwise, P1 may work with an empty reference, which will result in unexpected behavior during agent startup (mostly panics with nil pointer reference).
+In the above code we have two plugins, P1 and P2. P1 uses P2 as a dependency. It is good practice to move all plugin-type dependencies into a separate structure (usually called `Dep`). To execute the startup sequence properly, P2 must be initialized first. Otherwise, P1 may work with an empty reference, which will result in unexpected behavior during agent startup (mostly panics with nil pointer reference).
 
-Every plugin also must satisfy the `Close()` method, which is expected to release all plugin resources, for example close channels or connections, and the `String()` method, which should return a text representation of the plugin.
+Every plugin also must satisfy the `Close()` method, in which you should release all plugin resources (for example, close channels or connections), and the `String()` method, which should return a text representation of the plugin.
 
-The responsibility for the correct initialization order depends on the used method:
+The responsibility for the correct initialization order depends on the function used to create the *plugin list* option:
 *  `agent.Plugins(<plugin>...)` starts only plugins set as a parameter and also in the same order as they were set. All plugins (including dependencies) have to be listed. If not, they won't be initialized at all. This method is best for scenarios with one plugin, or for more plugins which are not dependent. Otherwise, it is the programmer responsibility to set them in the correct order.
 * `agent.AllPlugins(<plugin>...)` resolves the dependency tree itself using [plugin lookup](#plugin-lookup). Also, not all dependencies have to be listed; plugin lookup can find them by itself.
 
@@ -102,11 +102,11 @@ type P2 struct {}
 type P3 struct {}
 ```
 
-The correct initialization order for the example above is **[P2, P3, P1]** or **[P3 P2, P1]** (since P2 and P3 are independent, their order is not important). With `agent.Plugins()`, all the plugins must be put in the correct order. With `agent.AllPlugins()`, only P1 needs to be defined. Since P2 and P3 are dependencies, plugin lookup can find them and put them into the right order.
+The correct initialization order for the example above is **[P2, P3, P1]** or **[P3 P2, P1]** (since P2 and P3 are independent of each other, the order in which they are initialized does not matter). If you use `agent.Plugins()`, you must list all plugins in the desired initialization order. If you use `agent.AllPlugins()`, only P1 needs to be listed. Since P2 and P3 are dependencies, the plugin lookup mechanism will find them and then put all plugins into the right initialization order.
 
 ## <a name="pos">Plugin Options</a>
 
-Since the dependency management is complicated, and it's not an easy task to make it reliable, easy to use and not overwhelming, every plugin comes with a simple helper file called `options.go` (that is the convention within the cn-infra, the name of the struct file can by anything).
+Since the dependency management is complicated, and it's not an easy task to make it reliable, easy to use and not overwhelming, every plugin comes with a simple helper file called `options.go` (this name is the convention used in the cn-infra, the name of the struct file can by anything).
 
 Let's start with a template:
 
