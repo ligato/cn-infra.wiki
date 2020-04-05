@@ -1,58 +1,83 @@
 This documents contains info related to refactor of cn-infra API.
 
-## Components
+---
 
-* **Core** (essentials)
-  - agent
-  - config
-  - infra
-  - logging
-    - logmanager
-    - logrus
-    - measure
+> April 2020
 
-* **KV store** (db/keyval)
-  - bolt
-  - consul
-  - etcd
-  - filedb
-  - kvproto
-  - redis
+## Motivation
 
-* **Datasync**
-  - grpcsync
-  - kvdbsync
-  - kvdbsync/local
-  - msgsync
-  - restsync
-  - syncbase
-  - syncbase/msg
+- agent package has unfitting name and mixed responsibilities
+- config package is hard to use and does not support single config file
+- plugin dependency lookup is _black magic_ and not very flexible
+- API for `datasync` and `db/keyval` are very confusing
+- exec essentially contains two different implementation for process management
+- depends on several unnecessary Go modules (uuid, render..)
 
-* **Security**
-  - auth (rest/security)
-  - cryptodata (db/cryptodata)
+### Components
 
-* **SQL database**
-  - cassandra
+#### Infra
 
-* **Execution**
-  - processmanager
-  - supervisor
+- config
+- logging
+- runtime/app/cli
+- plugin/service
+- debug/prof
+- metrics/stats
+- version
 
-* **Health**
-  - probe
-  - statuscheck
+#### Plugins
 
-* **RPC**
-  - grpc
-  - rest
+Plugins are components defined by generic API that support pluggable implementations.
 
-* **Utils**
-  - addrs
-  - clienttls
-  - once
-  - ratelimit
-  - redact
-  - runtimeutils
-  - safeclose
-  - structs
+- kvstore
+  - bolt, etcd, consul, filedb, redis..
+- sqldb
+  - cassandra, sqlite..
+- datasync
+  -  kvstore, rpc.. ???
+- rpc
+  - grpc, rest..
+- exec
+  - ???
+
+### Goals
+
+- Reorganize package locations
+  - `agent` 		 	=> `infra/app` or `infra/runtime`+`infra/version`?
+  - `config`			=> `infra/cfg`?
+  - `log`   		 	=> `infra/log`?
+  - `servicelabel`	 	=> `infra/service` or `infra/label`?
+  - `health/probe`	 	=> `infra/health`?
+  - `health/status`	 	=> `infra/health`?
+  - `db/keyval`  	 	=> `kvstore` or `db/kvstore`?
+  - `db/cryptodata` 	=> `security/crypto`?
+  - `rpc/rest/security` => `security/rest`?
+  - `utils/redact` 		=> `security/redact`?
+  - `utils/ratelimit` 	=> `security/ratelimit`?
+  - `rpc/prometheus` 	=> `telemetry/prometheus`
+  - `idxmap`   		 	=> `utils/idxmap`
+
+- Get rid of _magic_ behaviours
+  - plugin dependency lookup should have more explicit behaviour
+
+- Redefine complex interfaces into simpler ones
+  - `kvstore` package should define cleaner KV store API (no proto or datasync)
+  - `datasync` should use single channel for data (instead of change/resync channels)
+
+- Look for ways to avoid forcing cn-infra essentials to users
+  - Get rid of plugin overuse
+
+- Decouple packages with mixed responsibilities into smaller pieces
+  - `agent` package should be separated into: app/version/runtime/infra/..?
+
+- Remove unused code / parts of repo
+  - `docker` directory can be possibly removed
+  - `utils/safeclose` should be removed (promotes unidiomatic code)
+  - `logging/measure` is not used
+
+- Move common packages from vpp-agent
+  - `pkg/debug` => `infra/debug`
+  - `pkg/version` => `infra/version`
+  - `plugins/kvscheduler` => `processor`???
+
+
