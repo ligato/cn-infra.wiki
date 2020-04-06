@@ -6,12 +6,16 @@ This documents contains info related to refactor of cn-infra API.
 
 ## Motivation
 
-- agent package has unfitting name and mixed responsibilities
-- config package is hard to use and does not support single config file
-- plugin dependency lookup is _black magic_ and not very flexible
+**Main Problems**
+- package `config` is hard to use and is missing support for single config file
 - API for `datasync` and `db/keyval` are very confusing
+- lookup of plugin dependencies is _black magic_ and not very flexible
+
+**Other Issues**
 - exec essentially contains two different implementation for process management
 - depends on several unnecessary Go modules (uuid, render..)
+- package `agent` has unfitting name and mixed responsibilities
+- some packages with common generic functionality are part of vpp-agent repo
 
 ### Components
 
@@ -29,23 +33,23 @@ This documents contains info related to refactor of cn-infra API.
 
 Plugins are components defined by generic API that support pluggable implementations.
 
-- kvstore
-  - bolt, etcd, consul, filedb, redis..
-- sqldb
-  - cassandra, sqlite..
-- datasync
-  -  kvstore, rpc.. ???
-- rpc
-  - grpc, rest..
-- exec
-  - ???
+* kvstore plugins
+  - bolt, etcd, consul, filedb, redis, ..
+* sqldb plugins
+  - cassandra, sqlite, ..
+* datasync plugins
+  -  kvstore, rpc, .. ???
+* rpc plugins
+  - grpc, rest, .. ???
+* exec plugins
+  - supervisor, .. ???
 
 ### Goals
 
 - Reorganize package locations
   - `agent` 		 	=> `infra/app` or `infra/runtime`+`infra/version`?
   - `config`			=> `infra/cfg`?
-  - `log`   		 	=> `infra/log`?
+  - `logging`  		 	=> `infra/log`?
   - `servicelabel`	 	=> `infra/service` or `infra/label`?
   - `health/probe`	 	=> `infra/health`?
   - `health/status`	 	=> `infra/health`?
@@ -75,7 +79,7 @@ Plugins are components defined by generic API that support pluggable implementat
   - `utils/safeclose` should be removed (promotes unidiomatic code)
   - `logging/measure` is not used
 
-- Move common packages from vpp-agent
+- Move common packages from vpp-agent repository
   - `pkg/debug` => `infra/debug`
   - `pkg/version` => `infra/version`
   - `plugins/kvscheduler` => `processor`???
