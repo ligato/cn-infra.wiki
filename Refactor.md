@@ -12,6 +12,7 @@ This documents contains info related to refactor of cn-infra API.
 - lookup of plugin dependencies is _black magic_ and not very flexible
 
 **Other Issues**
+- term _plugin_ is totally overused and does not really represent its use
 - exec essentially contains two different implementation for process management
 - depends on several unnecessary Go modules (uuid, render..)
 - package `agent` has unfitting name and mixed responsibilities
