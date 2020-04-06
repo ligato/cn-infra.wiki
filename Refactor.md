@@ -23,17 +23,7 @@ This documents contains info related to refactor of cn-infra API.
 
 Here is usage summary for cn-infra packages.
 
-Used commands:
-
-```sh
-# list package dependencies (including transitive) for cn-infra
-go list ./... | xargs go list -f '{{range .Imports}}{{printf "%s\n" .}}{{end}}' | grep cn-infra | sort | uniq
-
-# list direct imports of cn-infra packages
-go list ./... | xargs go list -f '{{range .Imports}}{{printf "%s\n" .}}{{end}}' | grep cn-infra | sort | uniq
-```
-
-**vpp-agent**
+#### vpp-agent
 
 <details>
 <summary>imports 31, depends on 45</summary>
@@ -123,7 +113,7 @@ go.ligato.io/cn-infra/v2/utils/safeclose
 </details>
 
 
-**kiknos**
+#### kiknos
 
 <details>
 <summary>imports 20, depends on 36</summary>
@@ -191,6 +181,17 @@ go.ligato.io/cn-infra/v2/utils/safeclose
 ```
 
 </details>
+
+
+Used commands:
+
+```sh
+# list package dependencies (including transitive) for cn-infra
+go list ./... | xargs go list -f '{{range .Imports}}{{printf "%s\n" .}}{{end}}' | grep cn-infra | sort | uniq
+
+# list direct imports of cn-infra packages
+go list ./... | xargs go list -f '{{range .Imports}}{{printf "%s\n" .}}{{end}}' | grep cn-infra | sort | uniq
+```
 
 ### Components
 
