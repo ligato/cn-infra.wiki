@@ -30,6 +30,39 @@ Here is usage summary for cn-infra packages.
 <summary>imports 31, depends on 45</summary>
 
 ```sh
+# vpp-agent imports following cn-infra packages (excluding examples/tests)
+  1 go.ligato.io/cn-infra/v2/datasync/msgsync
+  1 go.ligato.io/cn-infra/v2/db/keyval/consul
+  1 go.ligato.io/cn-infra/v2/db/keyval/kvproto
+  1 go.ligato.io/cn-infra/v2/db/keyval/redis
+  1 go.ligato.io/cn-infra/v2/exec/supervisor
+  1 go.ligato.io/cn-infra/v2/health/statuscheck/model/status
+  1 go.ligato.io/cn-infra/v2/logging/logmanager
+  1 go.ligato.io/cn-infra/v2/messaging/kafka
+  1 go.ligato.io/cn-infra/v2/rpc/rest/security/model/access-security
+  2 go.ligato.io/cn-infra/v2/datasync/kvdbsync
+  2 go.ligato.io/cn-infra/v2/datasync/syncbase
+  2 go.ligato.io/cn-infra/v2/db/keyval/etcd
+  2 go.ligato.io/cn-infra/v2/health/probe
+  2 go.ligato.io/cn-infra/v2/rpc/prometheus
+  2 go.ligato.io/cn-infra/v2/utils/safeclose
+  3 go.ligato.io/cn-infra/v2/agent
+  3 go.ligato.io/cn-infra/v2/rpc/grpc
+  4 go.ligato.io/cn-infra/v2/datasync/resync
+  4 go.ligato.io/cn-infra/v2/idxmap/mem
+  4 go.ligato.io/cn-infra/v2/rpc/rest
+  6 go.ligato.io/cn-infra/v2/datasync
+  6 go.ligato.io/cn-infra/v2/datasync/kvdbsync/local
+  6 go.ligato.io/cn-infra/v2/db/keyval
+  7 go.ligato.io/cn-infra/v2/config
+  9 go.ligato.io/cn-infra/v2/logging/logrus
+  9 go.ligato.io/cn-infra/v2/servicelabel
+  9 go.ligato.io/cn-infra/v2/utils/addrs
+ 12 go.ligato.io/cn-infra/v2/health/statuscheck
+ 23 go.ligato.io/cn-infra/v2/idxmap
+ 23 go.ligato.io/cn-infra/v2/infra
+ 90 go.ligato.io/cn-infra/v2/logging
+
 # vpp-agent directly imports 31 packages from cn-infra
 go.ligato.io/cn-infra/v2/agent
 go.ligato.io/cn-infra/v2/config
@@ -120,6 +153,28 @@ go.ligato.io/cn-infra/v2/utils/safeclose
 <summary>imports 20, depends on 36</summary>
 
 ```sh
+# kiknos imports following cn-infra packages
+  1 go.ligato.io/cn-infra/v2/config
+  1 go.ligato.io/cn-infra/v2/exec/supervisor
+  2 go.ligato.io/cn-infra/v2/datasync/resync
+  3 go.ligato.io/cn-infra/v2/datasync/kvdbsync
+  3 go.ligato.io/cn-infra/v2/datasync/kvdbsync/local
+  3 go.ligato.io/cn-infra/v2/db/cryptodata
+  3 go.ligato.io/cn-infra/v2/health/probe
+  3 go.ligato.io/cn-infra/v2/health/statuscheck
+  3 go.ligato.io/cn-infra/v2/logging/logmanager
+  4 go.ligato.io/cn-infra/v2/datasync
+  4 go.ligato.io/cn-infra/v2/logging/logrus
+  5 go.ligato.io/cn-infra/v2/agent
+  5 go.ligato.io/cn-infra/v2/db/keyval
+  5 go.ligato.io/cn-infra/v2/db/keyval/etcd
+  5 go.ligato.io/cn-infra/v2/rpc/prometheus
+  6 go.ligato.io/cn-infra/v2/rpc/grpc
+  7 go.ligato.io/cn-infra/v2/infra
+  7 go.ligato.io/cn-infra/v2/rpc/rest
+  9 go.ligato.io/cn-infra/v2/servicelabel
+ 16 go.ligato.io/cn-infra/v2/logging
+
 # kiknos directly imports 20 packages from cn-infra
 go.ligato.io/cn-infra/v2/agent
 go.ligato.io/cn-infra/v2/config
@@ -187,6 +242,9 @@ go.ligato.io/cn-infra/v2/utils/safeclose
 Used commands:
 
 ```sh
+# count of imports for cn-infra packages
+go list -f '{{if .Module}}{{if not .Standard}}{{range .Imports}}{{printf "%s\n" .}}{{end}}{{end}}{{end}}' $(go list ./...) | grep cn-infra | sort | uniq -c | sort -h
+
 # list package dependencies (including transitive) for cn-infra
 go list ./... | xargs go list -f '{{range .Imports}}{{printf "%s\n" .}}{{end}}' | grep cn-infra | sort | uniq
 
