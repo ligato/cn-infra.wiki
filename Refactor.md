@@ -8,8 +8,9 @@ This documents contains info related to refactor of cn-infra API.
 
 **Main Problems**
 - package `config` is hard to use and is missing support for single config file
-- API for `datasync` and `db/keyval` are very confusing
+- APIs for `datasync` and `db/keyval` are very confusing (embedded interfaces)
 - lookup of plugin dependencies is _black magic_ and not very flexible
+- default plugin instances defined as global variable and causing name conflicts
 
 **Other Issues**
 - term _plugin_ is totally overused and does not really represent its use
@@ -25,6 +26,50 @@ This documents contains info related to refactor of cn-infra API.
 Here is usage summary for cn-infra packages.
 
 #### vpp-agent
+
+Plugins:
+
+```
+IDX  PLUGIN                TYPE                            PKG PATH                                                
+ 1   service-label         *servicelabel.Plugin            go.ligato.io/cn-infra/v2/servicelabel                   
+ 2   http                  *rest.Plugin                    go.ligato.io/cn-infra/v2/rpc/rest                       
+ 3   logs                  *logmanager.Plugin              go.ligato.io/cn-infra/v2/logging/logmanager             
+ 4   kvscheduler           *kvscheduler.Scheduler          go.ligato.io/vpp-agent/v3/plugins/kvscheduler           
+ 5   resync                *resync.Plugin                  go.ligato.io/cn-infra/v2/datasync/resync                
+ 6   etcd                  *etcd.Plugin                    go.ligato.io/cn-infra/v2/db/keyval/etcd                 
+ 7   kvdb-etcd-datasync    *kvdbsync.Plugin                go.ligato.io/cn-infra/v2/datasync/kvdbsync              
+ 8   consul                *consul.Plugin                  go.ligato.io/cn-infra/v2/db/keyval/consul               
+ 9   kvdb-consul-datasync  *kvdbsync.Plugin                go.ligato.io/cn-infra/v2/datasync/kvdbsync              
+10   redis                 *redis.Plugin                   go.ligato.io/cn-infra/v2/db/keyval/redis                
+11   kvdb-redis-datasync   *kvdbsync.Plugin                go.ligato.io/cn-infra/v2/datasync/kvdbsync              
+12   status-check          *statuscheck.Plugin             go.ligato.io/cn-infra/v2/health/statuscheck             
+13   govpp                 *govppmux.Plugin                go.ligato.io/vpp-agent/v3/plugins/govppmux              
+14   netalloc              *netalloc.Plugin                go.ligato.io/vpp-agent/v3/plugins/netalloc              
+15   linux-nsplugin        *nsplugin.NsPlugin              go.ligato.io/vpp-agent/v3/plugins/linux/nsplugin        
+16   linux-ifplugin        *ifplugin.IfPlugin              go.ligato.io/vpp-agent/v3/plugins/linux/ifplugin        
+17   kafka                 *kafka.Plugin                   go.ligato.io/cn-infra/v2/messaging/kafka                
+18   msgsync               *msgsync.Plugin                 go.ligato.io/cn-infra/v2/datasync/msgsync               
+19   vpp-ifplugin          *ifplugin.IfPlugin              go.ligato.io/vpp-agent/v3/plugins/vpp/ifplugin          
+20   vpp-aclplugin         *aclplugin.ACLPlugin            go.ligato.io/vpp-agent/v3/plugins/vpp/aclplugin         
+21   vpp-abfplugin         *abfplugin.ABFPlugin            go.ligato.io/vpp-agent/v3/plugins/vpp/abfplugin         
+22   vpp-ipsec-plugin      *ipsecplugin.IPSecPlugin        go.ligato.io/vpp-agent/v3/plugins/vpp/ipsecplugin       
+23   vpp-l2plugin          *l2plugin.L2Plugin              go.ligato.io/vpp-agent/v3/plugins/vpp/l2plugin          
+24   vpp-l3plugin          *l3plugin.L3Plugin              go.ligato.io/vpp-agent/v3/plugins/vpp/l3plugin          
+25   vpp-natplugin         *natplugin.NATPlugin            go.ligato.io/vpp-agent/v3/plugins/vpp/natplugin         
+26   vpp-punt-plugin       *puntplugin.PuntPlugin          go.ligato.io/vpp-agent/v3/plugins/vpp/puntplugin        
+27   vpp-stn-plugin        *stnplugin.STNPlugin            go.ligato.io/vpp-agent/v3/plugins/vpp/stnplugin         
+28   vpp-srplugin          *srplugin.SRPlugin              go.ligato.io/vpp-agent/v3/plugins/vpp/srplugin          
+29   linux-l3plugin        *l3plugin.L3Plugin              go.ligato.io/vpp-agent/v3/plugins/linux/l3plugin        
+30   linux-iptablesplugin  *iptablesplugin.IPTablesPlugin  go.ligato.io/vpp-agent/v3/plugins/linux/iptablesplugin  
+31   grpc                  *grpc.Plugin                    go.ligato.io/cn-infra/v2/rpc/grpc                       
+32   orchestrator          *orchestrator.Plugin            go.ligato.io/vpp-agent/v3/plugins/orchestrator          
+33   configurator          *configurator.Plugin            go.ligato.io/vpp-agent/v3/plugins/configurator          
+34   restpapi              *restapi.Plugin                 go.ligato.io/vpp-agent/v3/plugins/restapi               
+35   prometheus            *prometheus.Plugin              go.ligato.io/cn-infra/v2/rpc/prometheus                 
+36   telemetry             *telemetry.Plugin               go.ligato.io/vpp-agent/v3/plugins/telemetry             
+37   probe                 *probe.Plugin                   go.ligato.io/cn-infra/v2/health/probe                   
+38   VPPAgent              *app.VPPAgent                   go.ligato.io/vpp-agent/v3/cmd/vpp-agent/app       
+```
 
 <details>
 <summary>Complete list of plugins with deps</summary>
