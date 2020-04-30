@@ -1,23 +1,32 @@
 This documents contains info related to refactor of cn-infra API.
 
----
-
 > April 2020
+
+---
 
 ## Motivation
 
-**Main Problems**
-- package `config` is hard to use and is missing support for single config file
-- APIs for `datasync` and `db/keyval` are very confusing (embedded interfaces)
-- lookup of plugin dependencies is _black magic_ and not very flexible
-- default plugin instances defined as global variable and causing name conflicts
+The cn-infra code is a monolith with tightly coupled components that are not 
+very usable separately without bringing the whole stack. The term _plugin_ is 
+overused and cluttered across the entire code base without any benefit.
 
-**Other Issues**
-- term _plugin_ is totally overused and does not really represent its use
-- exec essentially contains two different implementation for process management
-- depends on several unnecessary Go modules (uuid, render..)
+### Configuration
+- plugin config customization is hard to use
+- sources of config data can be obscure
+- missing support for single config file source
+- using global flags does not play well with plugin flags
+
+### Dependency Injection
+- lookup of plugin dependencies is _black magic_
+- default plugin instances are defined as global variables
+- no practical way for overriding the init order
+
+### Other Issues
+- APIs for `datasync` and `db/keyval` are very confusing (embedded interfaces)
+- `exec` essentially contains two different implementation for process management
 - package `agent` has unfitting name and mixed responsibilities
-- some packages with common generic functionality are part of vpp-agent repo
+- some packages with common generic functionality should be part of cn-infra repo
+
 
 ## Analysis
 
