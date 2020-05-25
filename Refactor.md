@@ -22,8 +22,9 @@ the framework to achieve intended results.
 ### Initialization Order (Dependency Injection)
 
 - lookup of plugin dependencies is _black magic_
-- default instances are defined as globals and setup even if not needed
-- there is no simple and practical way for overriding the init order
+- there is no simple and practical way for overriding the initialization order
+- default instances are defined as global variables and are construced even if not used at all
+- methods `Init` and `AfterInit` are prone to errors and complicate initialization procedure
 
 ### Database & Datasync
 
