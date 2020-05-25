@@ -10,18 +10,21 @@ The cn-infra code is a monolith with tightly coupled components that are not
 very usable separately without bringing the whole stack. The term _plugin_ is 
 overused and cluttered across the entire code base without any benefit.
 
-### Configuration
-- plugin config customization is hard to use
-- sources of config data can be obscure
-- missing support for single config file source
-- using global flags does not play well with plugin flags
+### Configuration Loading
 
-### Dependency Injection
+- plugin config usage is not very intuitive and hard to customize
+- real source for config data can be obscure
+- missing support for single configuration file for an app
+- using command-line flags does not play very well with plugin-defined flags
+
+### Dependency Injection / Initialization Order
+
 - lookup of plugin dependencies is _black magic_
-- default plugin instances are defined as global variables
-- no practical way for overriding the init order
+- default instances are defined as globals and setup even if not needed
+- there is no simple and practical way for overriding the init order
 
 ### Other Issues
+
 - APIs for `datasync` and `db/keyval` are very confusing (embedded interfaces)
 - `exec` essentially contains two different implementation for process management
 - package `agent` has unfitting name and mixed responsibilities
