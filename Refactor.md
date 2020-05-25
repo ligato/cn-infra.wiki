@@ -6,30 +6,39 @@ This documents contains info related to refactor of cn-infra API.
 
 ## Motivation
 
-The cn-infra code is a monolith with tightly coupled components that are not 
-very usable separately without bringing the whole stack. The term _plugin_ is 
-overused and cluttered across the entire code base without any benefit.
+The cn-infra codebase is a monolith with tightly coupled components that are not 
+very usable separately and force developers to bring the entire "cn-infra plugin stack"
+with it. The term _plugin_ is overused and cluttered across the entire code base 
+without any benefit. Developers find it hard to use and often have to "fight" with
+the framework to achieve intended results.
 
-### Configuration Loading
+### Configuration Loading (Config Source)
 
 - plugin config usage is not very intuitive and hard to customize
 - real source for config data can be obscure
 - missing support for single configuration file for an app
 - using command-line flags does not play very well with plugin-defined flags
 
-### Dependency Injection / Initialization Order
+### Initialization Order (Dependency Injection)
 
 - lookup of plugin dependencies is _black magic_
 - default instances are defined as globals and setup even if not needed
 - there is no simple and practical way for overriding the init order
 
-### Other Issues
+### Database & Datasync
 
-- APIs for `datasync` and `db/keyval` are very confusing (embedded interfaces)
+- APIs for `datasync` and `db/keyval` are very confusing (overused embedded interfaces)
+- there are several unused packages under `datasync` directory
+
+### Other
+
 - `exec` essentially contains two different implementation for process management
 - package `agent` has unfitting name and mixed responsibilities
-- some packages with common generic functionality should be part of cn-infra repo
+- some packages from vpp-agent with common generic functionality should be part of cn-infra repo
 
+For the reasons mentioned above, we would like to take a step back, look at
+the current code and rethink the essential parts to get rid of the pain points
+developers keep experiencing and look for ways to make it more idiomatic.
 
 ## Analysis
 
