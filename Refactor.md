@@ -42,45 +42,31 @@ For the reasons mentioned above, we would like to take a step back, look at
 the current code and rethink the essential parts to get rid of the pain points
 developers keep experiencing and look for ways to make it more idiomatic.
 
-### Goals
+## Goals
 
-- Get rid of _magic_ behaviours
+- Get rid of _magic_ behaviours for plugin lookup
   - plugin dependency lookup should have more explicit behaviour (order of fields should not matter)
 
-- Redefine complex interfaces into simpler ones
-  - `kvstore` package should define cleaner KV store API (no proto or datasync)
-  - `datasync` should use single channel for data (instead of change/resync channels)
+- Redefine overly complex interfaces in keyval & datasync API
+  - `keyval` package should be defined as a low-level KV store API (not mixed with higher layer stuff like protobuf or datasync)
+  - `datasync` should use single channel for data (instead of two channels for resync and change)
 
-- Make cn-infra packages useful without forcing the framework on users
-  - Get rid of overused plugin concept (not everything needs to be a plugin)
+- Make packages useful separately without forcing the entire cn-infra framework on users
+  - Try to avoid overused plugin concept where it does not make sense (not everything needs to be a plugin)
+  - Replace generic `AfterInit` method with method(s) named in a way that describes the particular operation(s)
 
-- Decouple packages with mixed responsibilities into smaller pieces
+- Split packages with mixed responsibilities into smaller pieces
   - `agent` package should be separated into: app/version/runtime/infra/..?
 
-- Remove unused code / parts of repository
-  - `docker` directory can be possibly removed
-  - `utils/safeclose` should be removed (promotes unidiomatic code)
-  - `logging/measure` is not used
+- Remove deprecated packages and unused parts of repository
+  - directory `docker` is not used
+  - package `utils/safeclose` should be removed (promotes unidiomatic code)
+  - package `logging/measure` is not used
 
 - Move some generic packages from vpp-agent to cn-infra repository
+  - `plugins/kvscheduler` => `kvscheduler`
   - `pkg/debug` => `infra/debug`
   - `pkg/version` => `infra/version`
-  - `plugins/kvscheduler` => `processor`???
-
-- Reorganize package locations
-  - `agent` 		 	=> `infra/app` or `infra/runtime`+`infra/version`?
-  - `config`			=> `infra/cfg`?
-  - `logging`  		 	=> `infra/log`?
-  - `servicelabel`	 	=> `infra/service` or `infra/label`?
-  - `health/probe`	 	=> `infra/health`?
-  - `health/status`	 	=> `infra/health`?
-  - `db/keyval`  	 	=> `kvstore` or `db/kvstore`?
-  - `db/cryptodata` 	=> `security/crypto`?
-  - `rpc/rest/security` => `security/rest`?
-  - `utils/redact` 		=> `security/redact`?
-  - `utils/ratelimit` 	=> `security/ratelimit`?
-  - `rpc/prometheus` 	=> `telemetry/prometheus`
-  - `idxmap`   		 	=> `utils/idxmap`
 
 ## Analysis
 
