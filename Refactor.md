@@ -12,14 +12,14 @@ with it. The term _plugin_ is overused and cluttered across the entire code base
 without any benefit. Developers find it hard to use and often have to _fight_ with
 the framework to achieve intended results.
 
-### Configuration Loading (Config Source)
+### Configuration
 
 - plugin config usage is not very intuitive and hard to customize
 - real source for config data can be obscure
 - missing support for single configuration file for an app
 - using command-line flags does not play very well with plugin-defined flags
 
-### Initialization Order (Dependency Injection)
+### Initialization Order & Dependency Injection
 
 - lookup of plugin dependencies is _black magic_
 - there is no simple and practical way for overriding the initialization order
@@ -42,11 +42,61 @@ For the reasons mentioned above, we would like to take a step back, look at
 the current code and rethink the essential parts to get rid of the pain points
 developers keep experiencing and look for ways to make it more idiomatic.
 
+### Wishlist
+
+- Get rid of _magic_ behaviours
+  - plugin dependency lookup should have more explicit behaviour (order of fields should not matter)
+
+- Redefine complex interfaces into simpler ones
+  - `kvstore` package should define cleaner KV store API (no proto or datasync)
+  - `datasync` should use single channel for data (instead of change/resync channels)
+
+- Make cn-infra packages useful without forcing the framework on users
+  - Get rid of overused plugin concept (not everything needs to be a plugin)
+
+- Decouple packages with mixed responsibilities into smaller pieces
+  - `agent` package should be separated into: app/version/runtime/infra/..?
+
+- Remove unused code / parts of repository
+  - `docker` directory can be possibly removed
+  - `utils/safeclose` should be removed (promotes unidiomatic code)
+  - `logging/measure` is not used
+
+- Move some generic packages from vpp-agent to cn-infra repository
+  - `pkg/debug` => `infra/debug`
+  - `pkg/version` => `infra/version`
+  - `plugins/kvscheduler` => `processor`???
+
+- Reorganize package locations
+  - `agent` 		 	=> `infra/app` or `infra/runtime`+`infra/version`?
+  - `config`			=> `infra/cfg`?
+  - `logging`  		 	=> `infra/log`?
+  - `servicelabel`	 	=> `infra/service` or `infra/label`?
+  - `health/probe`	 	=> `infra/health`?
+  - `health/status`	 	=> `infra/health`?
+  - `db/keyval`  	 	=> `kvstore` or `db/kvstore`?
+  - `db/cryptodata` 	=> `security/crypto`?
+  - `rpc/rest/security` => `security/rest`?
+  - `utils/redact` 		=> `security/redact`?
+  - `utils/ratelimit` 	=> `security/ratelimit`?
+  - `rpc/prometheus` 	=> `telemetry/prometheus`
+  - `idxmap`   		 	=> `utils/idxmap`
+
 ## Analysis
+
+### Initialization
+
+[![VPP Agent Initialization](https://i.imgur.com/Oumamhz.png)](https://i.imgur.com/Oumamhz.png)
+
+### Dependencies
+
+#### vpp-agent
+
+[![VPP Agent Plugin Deps](https://i.imgur.com/oFZVs5T.png)](https://i.imgur.com/oFZVs5T.png)
 
 ### Usage
 
-Here is usage summary for cn-infra packages.
+Here is usage summary for Ligato plugins.
 
 #### vpp-agent
 
@@ -544,55 +594,4 @@ Plugins are components defined by generic API that support pluggable implementat
   - grpc, rest, .. ???
 * exec plugins
   - supervisor, .. ???
-
-### Goals
-
-- Reorganize package locations
-  - `agent` 		 	=> `infra/app` or `infra/runtime`+`infra/version`?
-  - `config`			=> `infra/cfg`?
-  - `logging`  		 	=> `infra/log`?
-  - `servicelabel`	 	=> `infra/service` or `infra/label`?
-  - `health/probe`	 	=> `infra/health`?
-  - `health/status`	 	=> `infra/health`?
-  - `db/keyval`  	 	=> `kvstore` or `db/kvstore`?
-  - `db/cryptodata` 	=> `security/crypto`?
-  - `rpc/rest/security` => `security/rest`?
-  - `utils/redact` 		=> `security/redact`?
-  - `utils/ratelimit` 	=> `security/ratelimit`?
-  - `rpc/prometheus` 	=> `telemetry/prometheus`
-  - `idxmap`   		 	=> `utils/idxmap`
-
-- Get rid of _magic_ behaviours
-  - plugin dependency lookup should have more explicit behaviour
-
-- Redefine complex interfaces into simpler ones
-  - `kvstore` package should define cleaner KV store API (no proto or datasync)
-  - `datasync` should use single channel for data (instead of change/resync channels)
-
-- Look for ways to avoid forcing cn-infra essentials to users
-  - Get rid of plugin overuse
-
-- Decouple packages with mixed responsibilities into smaller pieces
-  - `agent` package should be separated into: app/version/runtime/infra/..?
-
-- Remove unused code / parts of repo
-  - `docker` directory can be possibly removed
-  - `utils/safeclose` should be removed (promotes unidiomatic code)
-  - `logging/measure` is not used
-
-- Move common packages from vpp-agent repository
-  - `pkg/debug` => `infra/debug`
-  - `pkg/version` => `infra/version`
-  - `plugins/kvscheduler` => `processor`???
-
-#### Config
-
-Use cases:
-- read config from file (yaml, json..)
-- unmarshal into defined struct
-- set config defaults
-- merge extra config with current
-- write config to file
-- bind flags to config
-- bind env vars to config
 
