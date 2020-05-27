@@ -42,7 +42,7 @@ For the reasons mentioned above, we would like to take a step back, look at
 the current code and rethink the essential parts to get rid of the pain points
 developers keep experiencing and look for ways to make it more idiomatic.
 
-### Wishlist
+### Goals
 
 - Get rid of _magic_ behaviours
   - plugin dependency lookup should have more explicit behaviour (order of fields should not matter)
