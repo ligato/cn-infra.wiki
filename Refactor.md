@@ -84,23 +84,11 @@ developers keep experiencing and look for ways to make it more idiomatic.
 
 ## Analysis
 
-### Initialization
-
-[![VPP Agent Initialization](https://i.imgur.com/Oumamhz.png)](https://i.imgur.com/Oumamhz.png)
-
-### Dependencies
+### Plugins
 
 #### vpp-agent
 
-[![VPP Agent Plugin Deps](https://i.imgur.com/oFZVs5T.png)](https://i.imgur.com/oFZVs5T.png)
-
-### Usage
-
-Here is usage summary for Ligato plugins.
-
-#### vpp-agent
-
-Plugins:
+List of plugins in vpp-agent:
 
 ```
 IDX  PLUGIN                TYPE                            PKG PATH                                                
@@ -143,6 +131,14 @@ IDX  PLUGIN                TYPE                            PKG PATH
 37   probe                 *probe.Plugin                   go.ligato.io/cn-infra/v2/health/probe                   
 38   VPPAgent              *app.VPPAgent                   go.ligato.io/vpp-agent/v3/cmd/vpp-agent/app       
 ```
+
+### Plugin Dependencies
+
+#### vpp-agent
+
+Graph of plugin dependencies in vpp-agent:
+
+[![VPP Agent Plugin Deps](https://i.imgur.com/oFZVs5T.png)](https://i.imgur.com/oFZVs5T.png)
 
 <details>
 <summary>Complete list of plugins with deps</summary>
@@ -344,6 +340,12 @@ IDX  PLUGIN                  TYPE                            PKG PATH
 ```
 
 </details>
+
+### Imports
+
+Here is list of package imports for cn-infra packages.
+
+#### vpp-agent
 
 <details>
 <summary>imports 31, depends on 45</summary>
