@@ -557,8 +557,8 @@ go.ligato.io/cn-infra/v2/utils/safeclose
 
 </details>
 
-
-Used commands:
+<details>
+<summary>Used commands:</summary>
 
 ```sh
 # count of imports for cn-infra packages
@@ -571,27 +571,4 @@ go list ./... | xargs go list -f '{{range .Imports}}{{printf "%s\n" .}}{{end}}' 
 go list ./... | xargs go list -f '{{range .Imports}}{{printf "%s\n" .}}{{end}}' | grep cn-infra | sort | uniq
 ```
 
-### Components
-
-#### Infra
-
-- config
-- logging
-- runtime/app/cli
-- plugin/service
-- debug/prof
-- metrics/stats
-- version
-
-#### Plugins
-
-Plugins are components defined by generic API that support pluggable implementations.
-
-* kvstore plugins: bolt, etcd, consul, filedb, redis, ..
-* sqldb plugins: cassandra, sqlite, ..
-* datasync plugins: kvstore, rpc, .. ???
-* rpc plugins
-  - grpc, rest, .. ???
-* exec plugins
-  - supervisor, .. ???
-
+</details>
