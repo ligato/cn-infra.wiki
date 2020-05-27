@@ -7,9 +7,9 @@ This documents contains info related to refactor of cn-infra API.
 ## Motivation
 
 The cn-infra codebase is a monolith with tightly coupled components that are not 
-very usable separately and force developers to bring the entire "cn-infra plugin stack"
+very usable separately and force developers to bring the entire _cn-infra plugin stack_
 with it. The term _plugin_ is overused and cluttered across the entire code base 
-without any benefit. Developers find it hard to use and often have to "fight" with
+without any benefit. Developers find it hard to use and often have to _fight_ with
 the framework to achieve intended results.
 
 ### Configuration Loading (Config Source)
@@ -33,7 +33,8 @@ the framework to achieve intended results.
 
 ### Other
 
-- `exec` essentially contains two different implementation for process management
+- some plugin APIs unnecessarily force their clients (and implementations) to use third-party packages
+- folder `exec` essentially contains two different implementation for process management
 - package `agent` has unfitting name and mixed responsibilities
 - some packages from vpp-agent with common generic functionality should be part of cn-infra repo
 
