@@ -341,7 +341,11 @@ IDX  PLUGIN                  TYPE                            PKG PATH
 
 </details>
 
-### Imports
+### Initialization Order
+
+[![VPP Agent Initialization](https://i.imgur.com/Oumamhz.png)](https://i.imgur.com/Oumamhz.png)
+
+### Package Imports
 
 Here is list of package imports for cn-infra packages.
 
